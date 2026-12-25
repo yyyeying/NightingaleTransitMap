@@ -1,166 +1,542 @@
-.map-entrance-warpper {
-    padding-top: clamp(40px, 12vw, 100px);
-    padding-bottom: clamp(40px, 12vw, 100px);
-    background-repeat: no-repeat;
-    background-size: 100% auto;
-    background-position: 40%;
+/*
+ * 夜莺自制的线路图 — 全站样式
+ * 约定（见 AGENTS.md）：原生 CSS，无构建步骤；颜色 / 间距 / 字号优先复用 :root 里的自定义属性；
+ * 流式字号用 clamp()；小屏适配写在文件末尾的 @media (max-width: 600px) 内。
+ */
+
+:root {
+    /* ---------- 颜色 ---------- */
+    /* 文字色都按 WCAG AA 选过：正文对 --background-color 的对比度 ≥ 4.5:1，大字与界面元素 ≥ 3:1 */
+    --background-color: #F8F8F8;
+    --surface-color: #FFFFFF;
+    --title-color: #000000;
+    --title-color-alt: #6B6B6B;
+    --text-color: #1A1A1A;
+    --text-secondary-color: #6B6B6B;
+    --menu-color: #04382F;
+    --link-color: #1B356D;
+    --focus-color: #1B356D;
+    --border-color: #D0D0D0;
+    --sk-color: #04382F;
+
+    /* ---------- 排版 ---------- */
+    --font-sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --text-size: 18px;
+    --text-lg-size: 24px;
+    --little-title-size: 28px;
+    --menu-size: clamp(20px, 5vw, 36px);
+    --title-size: clamp(32px, 8vw, 60px);
+    --map-entrance-size: clamp(24px, 6vw, 48px);
+    --loading-text-size: clamp(16px, 3vw, 24px);
+
+    /* ---------- 间距与形状 ---------- */
+    --gutter: clamp(16px, 4vw, 40px);
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --content-width: 46rem;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --sk-size: 40px;
+
+    /* ---------- 动效 ---------- */
+    --motion-fast: 150ms;
+    --motion-base: 200ms;
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }
 
-.map-entrance-warpper.rail-background {
-    background-image: url(./resources/images/map_entrance_background_rail_alt.webp);
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
 
-.map-entrance-warpper.rail-background:hover {
-    background-image: url(./resources/images/map_entrance_background_rail.webp);
+[hidden] {
+    display: none !important;
 }
 
-.map-entrance-warpper.night-background {
-    background-image: url(./resources/images/map_entrance_background_night_alt.webp);
+html {
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
 }
 
-.map-entrance-warpper.night-background:hover {
-    background-image: url(./resources/images/map_entrance_background_night.webp);
+body {
+    margin: 0;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    font-family: var(--font-sans);
+    font-size: var(--text-size);
+    line-height: 1.6;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
 }
 
-.map-entrance-warpper.brt-background {
-    background-image: url(./resources/images/map_entrance_background_brt_alt.webp);
+.container {
+    padding-inline: var(--gutter);
 }
 
-.map-entrance-warpper.brt-background:hover {
-    background-image: url(./resources/images/map_entrance_background_brt.webp);
-}
+/* ---------- 通用 ---------- */
 
-.map-entrance-warpper:hover .map-entrance {
-    font-weight: bold;
-    text-shadow: 2px 2px 5px white;
-}
-
-.map-entrance {
-    text-align: center;
-    color: var(--menu-color);
-    font-size: var(--map-entrance-size);
+a {
+    color: var(--link-color);
     text-decoration: none;
-    padding-left: 40px;
 }
 
-.map-entrance-background {
+a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.2em;
+}
+
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+    outline: 3px solid var(--focus-color);
+    outline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+    margin: 0;
+}
+
+ul,
+ol {
+    padding: 0;
+    list-style: none;
+}
+
+/* 只供读屏软件阅读的文字 */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- 页头（两个页面共用） ---------- */
+
+.title-img {
     display: block;
+    width: 100%;
     height: auto;
-    max-width: 100%;
-    opacity: 0.5;
 }
 
-.map-entrance-background:hover {
-    opacity: 1;
+.page-header {
+    padding-bottom: var(--space-5);
 }
 
-.menu {
-    text-align: center;
-    color: var(--menu-color);
-    font-size: var(--menu-size);
-    text-decoration: none;
-    padding-left: 40px;
-    height: auto;
-    max-width: 100%;
-}
-
-.menu:hover {
-    font-weight: bold;
+.title,
+.title-alt {
+    display: block;
+    font-size: var(--title-size);
+    line-height: 1.15;
 }
 
 .title {
-    font-size: var(--title-size);
-    font-weight: bold;
-    padding-left: 40px;
+    font-weight: 700;
     color: var(--title-color);
-    line-height: 1;
 }
 
 .title-alt {
-    font-size: var(--title-size);
-    padding-left: 40px;
-    font-weight: normal;
+    font-weight: 400;
     color: var(--title-color-alt);
-    line-height: 1;
 }
 
-.title-wrapper {
-    background-color: var(--background-color);
-    background-size: auto;
-    padding-top: 10px;
-    padding-bottom: 20px;
+.tagline,
+.visitor-count {
+    margin-top: var(--space-3);
+    color: var(--text-secondary-color);
 }
 
-.title-img {
+.visitor-count {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 首页：线路图入口 ---------- */
+
+.map-entrance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    min-height: clamp(120px, 21vw, 240px);
+    margin: 0 var(--gutter) var(--space-4);
+    padding: var(--space-5);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-color);
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center 40%;
+    color: var(--menu-color);
+    font-size: var(--map-entrance-size);
+    line-height: 1.25;
+    /* 白色描边保证文字在任何背景图上都能读 */
+    text-shadow: 0 0 6px #FFFFFF, 0 0 16px #FFFFFF;
+    transition: box-shadow var(--motion-base) var(--ease-out), border-color var(--motion-base) var(--ease-out);
+}
+
+.map-entrance:hover,
+.map-entrance:focus-visible {
+    text-decoration: none;
+    border-color: var(--menu-color);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* 默认显示淡化后的底图，悬停 / 键盘聚焦时换成完整底图 */
+.map-entrance.rail {
+    background-image: url(./resources/images/map_entrance_background_rail_alt.webp);
+}
+
+.map-entrance.night {
+    background-image: url(./resources/images/map_entrance_background_night_alt.webp);
+}
+
+.map-entrance.brt {
+    background-image: url(./resources/images/map_entrance_background_brt_alt.webp);
+}
+
+.map-entrance.rail:hover,
+.map-entrance.rail:focus-visible {
+    background-image: url(./resources/images/map_entrance_background_rail.webp);
+}
+
+.map-entrance.night:hover,
+.map-entrance.night:focus-visible {
+    background-image: url(./resources/images/map_entrance_background_night.webp);
+}
+
+.map-entrance.brt:hover,
+.map-entrance.brt:focus-visible {
+    background-image: url(./resources/images/map_entrance_background_brt.webp);
+}
+
+.map-entrance-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-size);
+    font-weight: 400;
+}
+
+.map-entrance-hint svg {
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+    transition: transform var(--motion-base) var(--ease-out);
+}
+
+/* 悬停反馈只移动箭头，不改变文字字重，避免抖动 */
+.map-entrance:hover .map-entrance-hint svg,
+.map-entrance:focus-visible .map-entrance-hint svg {
+    transform: translateX(4px);
+}
+
+/* ---------- 信息区块与页脚（两个页面共用） ---------- */
+
+.info-section {
+    max-width: var(--content-width);
+    margin-top: var(--space-7);
+}
+
+.little-title {
+    margin-bottom: var(--space-3);
+    font-size: var(--little-title-size);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-secondary-color);
+}
+
+.info-list {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.info-list ul {
+    margin: var(--space-2) 0 0 1.5em;
+}
+
+.text {
+    color: var(--text-secondary-color);
+}
+
+.link-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+}
+
+.link-list {
+    display: grid;
+    gap: var(--space-1);
+}
+
+.link {
+    font-size: var(--text-lg-size);
+}
+
+.link .author {
+    color: var(--text-secondary-color);
+}
+
+.link .name {
+    color: var(--title-color);
+}
+
+/* 公众号：鼠标悬停显示二维码；触屏和键盘用户用按钮开合（见 contact.js） */
+.wechat-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link-color);
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+
+.qrcode {
+    display: none;
+    width: 258px;
+    height: 258px;
+    margin-top: var(--space-2);
+    border-radius: var(--radius-sm);
+}
+
+@media (hover: hover) {
+
+    .wechat:hover .qrcode {
+        display: block;
+    }
+}
+
+.wechat.is-open .qrcode {
+    display: block;
+}
+
+/* ---------- 地图页 ---------- */
+
+.page-nav {
+    padding-block: var(--space-2) var(--space-4);
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background-color: var(--surface-color);
+    color: var(--menu-color);
+    font-size: var(--text-size);
+    transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
+}
+
+.back-link svg {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+}
+
+.back-link:hover {
+    text-decoration: none;
+    border-color: var(--menu-color);
+}
+
+.meta-list {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-1) var(--space-4);
+}
+
+.meta-list dt {
+    color: var(--text-secondary-color);
+}
+
+.meta-list dd {
+    font-variant-numeric: tabular-nums;
+}
+
+.hint {
+    max-width: var(--content-width);
+    margin-top: var(--space-4);
+    color: var(--text-secondary-color);
+}
+
+kbd {
     display: inline-block;
-    height: auto;
-    max-width: 100%;
+    min-width: 1.7em;
+    padding: 0 0.35em;
+    border: 1px solid var(--border-color);
+    border-bottom-width: 2px;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-color);
+    font-family: inherit;
+    font-size: 0.85em;
+    line-height: 1.6;
+    text-align: center;
 }
 
-.background {
+/* 触屏设备上没有键盘，不显示键盘操作提示 */
+@media (hover: none) {
+
+    .kbd-hint {
+        display: none;
+    }
+}
+
+.map-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+}
+
+.map-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.map-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-color);
+    color: var(--text-color);
+    font: inherit;
+    font-size: var(--text-size);
+    cursor: pointer;
+    transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
+}
+
+.map-btn svg {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+}
+
+.map-btn:hover {
+    border-color: var(--menu-color);
     background-color: var(--background-color);
-    background-size: auto;
+}
+
+.map-btn:active {
+    background-color: #ECECEC;
+}
+
+.map-btn[disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.map-btn[disabled]:hover {
+    border-color: var(--border-color);
+    background-color: var(--surface-color);
+}
+
+.zoom-level {
+    min-width: 4.5em;
+    text-align: center;
+    color: var(--text-secondary-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.map-original {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-size);
+}
+
+/* 地图容器：图片显示后，高度由图片的自然宽高比撑开。
+   容器不能有内边距：Panzoom（contain: outside）按“图片盖满容器”计算最小比例，
+   而它只扣边框不扣内边距，留白会被当成需要放大的部分（20px 就会变成一加载就是 102%）。
+   图片上方的留白因此放在外边距里 */
+.map-container {
+    --map-ratio: auto;
+    position: relative;
+    margin-top: calc(var(--space-4) + 20px);
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-color);
+    cursor: grab;
+}
+
+.map-container:active {
+    cursor: grabbing;
+}
+
+/* 图片加载完成前，按 config.js 里登记的成图比例预留同样大小的空间，避免加载后页面跳动；
+   加载完成或出错后由脚本移除这个状态类 */
+.map-container.is-loading {
+    aspect-ratio: var(--map-ratio);
+}
+
+/* 出错时不再按成图比例撑高，只留一个放得下说明文字的框 */
+.map-container.has-error {
+    min-height: 240px;
 }
 
 .map {
     display: block;
-    height: auto;
-    max-width: 100%;
+    width: 100%;
     min-width: 100%;
-    padding-top: 20px;
+    max-width: 100%;
+    height: auto;
+}
+
+.loading-anim,
+.map-error {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-5);
     text-align: center;
 }
 
-span.author {
-    font-size: 24px;
-    color: #808080;
+.loading-anim {
+    gap: var(--space-4);
 }
 
-span.text {
-    font-size: 18px;
-    color: #808080;
-}
-
-span.name {
-    font-size: 24px;
-    color: #000000;
-}
-
-span.little-title {
-    font-size: 28px;
-    color: #808080;
-    font-weight: bold;
-}
-
-a:link {
-    text-decoration: none;
-}
-
-p.info {
-    padding-left: 40px;
-    text-align: left;
-}
-
-ul {
-    list-style: none;
-}
-
-img.qrcode {
-    display: none;
-}
-
-li.wechat:hover .qrcode,
-li.wechat:focus-within .qrcode {
-    display: block;
-}
-
-.link {
-    font-size: 24px;
-    color: rgb(27, 53, 109);
-}
-
-.link:hover {
-    font-weight: bold;
+.loading-text {
+    font-size: var(--loading-text-size);
+    color: var(--text-secondary-color);
 }
 
 .sk-wave {
@@ -210,66 +586,78 @@ li.wechat:focus-within .qrcode {
     }
 }
 
-.loading-anim {
-    padding-left: 50%;
-    padding-right: 50%;
-    padding-top: 20px;
-    padding-bottom: 20px;
+.map-error {
+    gap: var(--space-3);
+    color: var(--text-color);
 }
 
-.loading-text {
-    font-size: var(--loading-text-size);
-    color: #808080;
+/* ---------- 减少动态效果 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
 
-.loading-text-container {
-    height: var(--loading-text-size);
+/* ---------- 触屏：加大可点区域 ---------- */
+
+@media (pointer: coarse) {
+
+    .link,
+    .wechat-toggle,
+    .map-original {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
 }
 
-:root {
-    --title-color: #000000;
-    --title-color-alt: #808080;
-    --menu-color: #04382f;
-    --sk-color: #04382f;
-    --sk-size: 40px;
-    --menu-size: clamp(20px, 5vw, 36px);
-    --background-color: #F8F8F8;
-    --background-color-hover: #F8F8F8;
-    --title-size: clamp(32px, 8vw, 60px);
-    --map-entrance-size: clamp(24px, 6vw, 48px);
-    --map-entrance-radius: 10px;
-    --map-entrance-width: 5px;
-    --loading-text-size: clamp(16px, 3vw, 24px);
-}
+/* ---------- 小屏适配 ---------- */
 
 @media (max-width: 600px) {
-    .title,
-    .title-alt,
-    .menu,
+    :root {
+        --text-size: 16px;
+        --text-lg-size: 18px;
+        --little-title-size: 22px;
+    }
+
     .map-entrance {
-        padding-left: 16px;
+        padding: var(--space-4);
+        border-radius: var(--radius-md);
     }
 
-    p.info {
-        padding-left: 16px;
+    .map-entrance-hint {
+        display: none;
     }
 
-    span.author,
-    span.name,
-    .link {
-        font-size: 18px;
+    /* 窄屏上按钮只留图标，名称由 aria-label 提供 */
+    .map-btn-label {
+        display: none;
     }
 
-    span.text {
-        font-size: 16px;
+    .map-btn {
+        padding: 0 var(--space-2);
     }
 
-    span.little-title {
-        font-size: 22px;
+    .zoom-level {
+        min-width: 3.8em;
     }
 
-    .loading-anim {
-        padding-left: 0;
-        padding-right: 0;
+    .map-toolbar {
+        margin-top: var(--space-4);
+    }
+
+    .info-section {
+        margin-top: var(--space-6);
+    }
+
+    .back-link {
+        padding: 0 var(--space-3);
     }
 }

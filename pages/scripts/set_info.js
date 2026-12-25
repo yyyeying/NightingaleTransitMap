@@ -12,7 +12,10 @@ var setInfo = (info) => {
     dayElement.textContent = info.time.day;
 
     if (info.comment && info.comment.length) {
+        // 外部数据一律用 textContent / DOM API 写入，不要改成 innerHTML
         const ul = document.createElement("ul");
+        ul.className = "info-list";
+        ul.setAttribute("role", "list");
         for (const comment of info.comment) {
             const li = document.createElement("li");
             const span = document.createElement("span");
@@ -22,9 +25,11 @@ var setInfo = (info) => {
             ul.appendChild(li);
         }
         commentElement.replaceChildren(ul);
+        commentElement.hidden = false;
+        commentTitleElement.hidden = false;
     } else {
-        commentElement.style.display = "none";
-        commentTitleElement.style.display = "none";
+        commentElement.hidden = true;
+        commentTitleElement.hidden = true;
     }
 }
 

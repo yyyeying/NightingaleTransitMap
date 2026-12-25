@@ -16,123 +16,147 @@
 </head>
 
 <body>
-    <div class="background">
-        <div class="title-wrapper">
-            <img src="./resources/images/title.webp" class="title-img" alt="夜莺自制线路图标题图">
-            <div class="title-wrapper">
-                <p><span class="title-alt">夜莺自制的</span><br><span class="title" id="map-name">还不知道是什么线路图</span></p>
-            </div>
+    <header class="page-header">
+        <!-- 顶部线路色带，纯装饰 -->
+        <img src="./resources/images/title.webp" class="title-img" alt="">
+        <div class="container">
+            <p class="title-alt">夜莺自制的</p>
+            <h1 class="title" id="map-name">线路图</h1>
         </div>
-        <div>
-            <a href="../index.html" class="menu">返回主页</a>
-        </div>
-        <div>
-            <p class="info">
-                <span class="text">版本号 </span>
-                <span class="text" id="version"></span><br>
-                <span class="text">更新时间 </span>
-                <span class="text" id="year"></span><span class="text">年</span>
-                <span class="text" id="month"></span><span class="text">月</span>
-                <span class="text" id="day"></span><span class="text">日</span><br>
-                <span class="text">如果您持有的是移动设备，您可以通过手指缩放查看线路图的细节。</span><br>
-                <a href="#" class="link" id="download-button" target="_blank"
-                    style="display: none;">无法放大？点击此处</a>
-                <span class="info loading-text" id="loading-text" style="display: block;">
-                    画师正在赶来...
-                </span>
+    </header>
+
+    <main class="container">
+        <nav class="page-nav" aria-label="页面导航">
+            <a href="../index.html" class="back-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path
+                        d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" /></svg>返回主页</a>
+        </nav>
+
+        <section aria-labelledby="meta-title">
+            <h2 class="sr-only" id="meta-title">版本信息</h2>
+            <dl class="meta-list" id="map-meta">
+                <dt>版本号</dt>
+                <dd id="version">—</dd>
+                <dt>更新时间</dt>
+                <dd><span id="year"></span> 年 <span id="month"></span> 月 <span id="day"></span> 日</dd>
+            </dl>
+            <p class="hint" id="map-hint">
+                拖拽可以移动线路图，滚轮或双指可以缩放，也可以使用下方的按钮。<span class="kbd-hint">选中线路图后，还可以用键盘：<kbd>+</kbd>
+                    / <kbd>-</kbd> 缩放，方向键移动，<kbd>0</kbd> 复位。</span>
             </p>
-        </div>
-        <div>
-            <div class="loading-anim" id="loading-anim" style="display: block;">
-                <div class="sk-wave">
-                    <div class="sk-wave-rect"></div>
-                    <div class="sk-wave-rect"></div>
-                    <div class="sk-wave-rect"></div>
-                    <div class="sk-wave-rect"></div>
-                    <div class="sk-wave-rect"></div>
+        </section>
+
+        <section class="map-section" aria-label="线路图">
+            <div class="map-toolbar" id="map-toolbar">
+                <div class="map-controls" id="map-controls" role="group" aria-label="缩放控制">
+                    <button type="button" class="map-btn" id="zoom-out" aria-label="缩小" disabled><svg viewBox="0 0 24 24"
+                            aria-hidden="true" focusable="false"><path d="M5 12h14" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" /></svg><span class="map-btn-label">缩小</span></button>
+                    <output class="zoom-level" id="zoom-level" aria-label="当前缩放比例">100%</output>
+                    <button type="button" class="map-btn" id="zoom-in" aria-label="放大"><svg viewBox="0 0 24 24"
+                            aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" /></svg><span class="map-btn-label">放大</span></button>
+                    <button type="button" class="map-btn" id="zoom-reset" aria-label="复位缩放" disabled><svg viewBox="0 0 24 24"
+                            aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" /></svg><span class="map-btn-label">复位</span></button>
                 </div>
-                <br>
+                <a href="#" class="map-original" id="download-button" target="_blank" rel="noopener" hidden>打开原图</a>
             </div>
-            <div id="map-container" style="width: 100%; overflow: hidden; cursor: grab;">
-                <img src="./resources/images/white.webp" alt="线路图" class="map" id="map-img" style="display: none;">
+
+            <!-- 容器可聚焦：选中后可用 + / - 缩放、方向键移动、0 复位（见 map_page.js） -->
+            <div class="map-container" id="map-container" tabindex="0" role="region" aria-label="线路图，可缩放和平移"
+                aria-describedby="map-hint" aria-busy="true">
+                <div class="loading-anim" id="loading-anim" role="status">
+                    <div class="sk-wave" aria-hidden="true">
+                        <div class="sk-wave-rect"></div>
+                        <div class="sk-wave-rect"></div>
+                        <div class="sk-wave-rect"></div>
+                        <div class="sk-wave-rect"></div>
+                        <div class="sk-wave-rect"></div>
+                    </div>
+                    <span class="loading-text" id="loading-text">画师正在赶来...</span>
+                </div>
+                <img src="./resources/images/white.webp" alt="线路图" class="map" id="map-img" hidden>
+                <div class="map-error" id="map-error" hidden></div>
             </div>
-        </div>
-        <div>
-            <p id="comment-title" class="info" style="display: block;">
-                <span class="little-title">本次更新内容</span>
-            </p>
-            <div id="comment" class="info" style="display: block;">
-            </div>
-        </div>
-        <div>
-            <div class="info">
-                <p><span class="little-title">声明</span></p>
-                <ul>
-                    <li>
-                        <span class="text">作品受著作权法保护。在未经授权的前提下，本线路图不可用于任何商业用途。</span>
-                    </li>
-                    <li>
-                        <span class="text">地图经过变形处理，不能作为现实测量参考。</span>
-                    </li>
-                    <li>
-                        <span class="text">请确保您在安全的环境下查看此线路图。</span>
-                    </li>
-                    <li>
-                        <span class="text">如果您对线路图或显示线路图的介质过敏，请您在医生的指导下查看本线路图。</span>
-                    </li>
-                    <li>
-                        <span class="text">当您下载或使用线路图时，我们默认您已经接受：</span>
-                        <ul>
-                            <li>
-                                <span class="text">不能将本线路图用于社会实验、医学研究、核武器开发等用途；</span>
-                            </li>
-                            <li>
-                                <span class="text">不能将本线路图用于任何中华人民共和国法律所禁止的用途；</span>
-                            </li>
-                            <li>
-                                <span class="text">本线路图中的任何信息都不能反映其作者和读者的性别、国籍、饮食习惯、政治立场、宗教信仰等属性；</span>
-                            </li>
-                            <li>
-                                <span class="text">若因运营单位或其他不可抗力因素造成列车晚点、延误、事故、取消，从而造成您的行程延误、行程取消、错过重大活动等后果，我们无法为其负责。</span>
-                            </li>
-                        </ul>
-                    </li>
-                </ul>
-            </div>
-        </div>
-        <div>
-            <p class="info">
-                <span class="author" style="font-weight: bold;">项目地址 </span>
+        </section>
+
+        <section class="info-section" aria-labelledby="comment-title">
+            <h2 class="little-title" id="comment-title">本次更新内容</h2>
+            <div id="comment"></div>
+        </section>
+
+        <section class="info-section" aria-labelledby="disclaimer-title">
+            <h2 class="little-title" id="disclaimer-title">声明</h2>
+            <ul class="info-list" role="list">
+                <li>
+                    <span class="text">作品受著作权法保护。在未经授权的前提下，本线路图不可用于任何商业用途。</span>
+                </li>
+                <li>
+                    <span class="text">地图经过变形处理，不能作为现实测量参考。</span>
+                </li>
+                <li>
+                    <span class="text">请确保您在安全的环境下查看此线路图。</span>
+                </li>
+                <li>
+                    <span class="text">如果您对线路图或显示线路图的介质过敏，请您在医生的指导下查看本线路图。</span>
+                </li>
+                <li>
+                    <span class="text">当您下载或使用线路图时，我们默认您已经接受：</span>
+                    <ul role="list">
+                        <li>
+                            <span class="text">不能将本线路图用于社会实验、医学研究、核武器开发等用途；</span>
+                        </li>
+                        <li>
+                            <span class="text">不能将本线路图用于任何中华人民共和国法律所禁止的用途；</span>
+                        </li>
+                        <li>
+                            <span class="text">本线路图中的任何信息都不能反映其作者和读者的性别、国籍、饮食习惯、政治立场、宗教信仰等属性；</span>
+                        </li>
+                        <li>
+                            <span class="text">若因运营单位或其他不可抗力因素造成列车晚点、延误、事故、取消，从而造成您的行程延误、行程取消、错过重大活动等后果，我们无法为其负责。</span>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </section>
+    </main>
+
+    <footer class="container">
+        <section class="info-section">
+            <h2 class="little-title">项目地址</h2>
+            <p class="link-line">
                 <a href="https://github.com/yyyeying/NightingaleTransitMap" class="link">GitHub</a>
                 <a href="https://gitee.com/yyyeying/nightingale-transit-map" class="link">Gitee</a>
             </p>
-            <!-- 以下联系作者区块与 index.html 中的同名区块内容相同，修改时请同步两处 -->
-            <div class="info">
-                <p><span class="little-title">联系作者</span></p>
-                <ul>
-                    <li>
-                        <a href="https://weibo.com/yyyeying/profile" class="link">
-                            <span class="author">微博</span>
-                            <span class="name">夜莺夜影XWB</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://space.bilibili.com/5379445" class="link">
-                            <span class="author">B站</span>
-                            <span class="name">夜莺夜影</span>
-                        </a>
-                    </li>
-                    <li class="wechat">
-                        <a class="link" tabindex="0">
-                            <span class="author">公众号</span>
-                            <span class="name">夜语莺声</span>
-                        </a>
-                        <img src="./resources/images/qrcode.webp" class="qrcode" alt="夜语莺声公众号二维码">
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </div>
+        </section>
+        <!-- 以下联系作者区块与 index.html 中的同名区块内容相同，修改时请同步两处 -->
+        <section class="info-section contact">
+            <h2 class="little-title">联系作者</h2>
+            <ul class="link-list" role="list">
+                <li>
+                    <a href="https://weibo.com/yyyeying/profile" class="link">
+                        <span class="author">微博</span>
+                        <span class="name">夜莺夜影XWB</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="https://space.bilibili.com/5379445" class="link">
+                        <span class="author">B站</span>
+                        <span class="name">夜莺夜影</span>
+                    </a>
+                </li>
+                <li class="wechat">
+                    <button type="button" class="link wechat-toggle" aria-expanded="false" aria-controls="wechat-qrcode">
+                        <span class="author">公众号</span>
+                        <span class="name">夜语莺声</span>
+                    </button>
+                    <img src="./resources/images/qrcode.webp" class="qrcode" id="wechat-qrcode" alt="夜语莺声公众号二维码">
+                </li>
+            </ul>
+        </section>
+    </footer>
 </body>
 
 </html>
