@@ -1,35 +1,60 @@
 name: update-map-info
+
 on:
   push:
+    # 只响应分支推送。paths 过滤对 tag 推送不生效，不限定 branches 的话推 tag 也会触发。
+    branches:
+      - '**'
+    # 只列构建脚本用到的输入：地图数据、构建脚本、依赖和本文件
     paths:
-      - '**.webp'
-      - '**.jpg'
-      - '**.yml'
-      - '**.py'
+      - 'maps/**'
+      - 'build/**'
+      - 'requirements.txt'
+      - '.github/workflows/update_map_info.yml'
+  workflow_dispatch:
+
+# 同一分支连续推送时只保留最新一次运行（后到的推送已包含此前的全部内容）
+concurrency:
+  group: update-map-info-${{ github.ref }}
+  cancel-in-progress: true
+
+# 本工作流只需要仓库内容的读写权限
+permissions:
+  contents: write
+
 jobs:
   update-map-info:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
       - name: setup-python
-        uses: actions/setup-python@v4
-        with: 
-          python-version: 3.8
+        uses: actions/setup-python@v7
+        with:
+          # ubuntu-latest 已是 Ubuntu 26.04，官方不再提供 Python 3.8 的构建
+          python-version: '3.13'
           cache: 'pip'
       - name: install-requirements
-        run:
-          pip install -r requirements.txt
+        run: pip install -r requirements.txt
       - name: run-python-script
         run: python ./build/get_map_info.py
       - name: commit-changes
+        id: commit
         run: |
           git config user.email henrybai678121@163.com
           git config user.name LittleNightingale[bot]
           git add .
-          git commit -m "auto update map info"
+          # 本地已构建过时脚本不会产生改动，这种情况不算失败
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+          else
+            git commit -m "auto update map info"
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: push changes
-        uses: ad-m/github-push-action@v0.6.0
-        with: 
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          branch: ${{ github.ref }}
+        # 有提交才推送。checkout 已配置好凭据，直接用 git 即可
+        if: steps.commit.outputs.has_changes == 'true'
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: git push origin "HEAD:$BRANCH"

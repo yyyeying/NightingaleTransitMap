@@ -36,6 +36,7 @@
 - 顶层 `info.json` 与 `latest.json` 由脚本生成,**不要手改**;每版本的 `info.json` 由人工维护。
 - 所有 `info.json` 日期字段统一用 `time` 键(非 `date`),值为 `{year, month, day}`。
 - 版本 `info.json` 的 `time` 必须与目录名日期一致。
+- 推送到 GitHub 后 `.github/workflows/update_map_info.yml` 会运行同一脚本，并把缺失的 `.webp` 与顶层 JSON 自动提交回来；本地已按上述步骤构建过时 CI 不会有改动。Pillow 版本以 `requirements.txt` 为准，本地与 CI 用同一版本才能保证 webp 输出一致。
 
 ## 前端约定
 
