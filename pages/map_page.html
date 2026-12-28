@@ -167,22 +167,26 @@
             </p>
 
             <div class="map-body">
-                <section class="panel" aria-labelledby="comment-title">
-                    <h2 class="section-title" id="comment-title">本次更新内容</h2>
-                    <div id="comment"></div>
-                </section>
+                <!-- 上面一行：「本次更新内容」和「版本时间线」并排；没有更新说明的图把前一块整个隐藏，时间线独占一行。
+                     下面：「声明」横跨整宽（排版见 style.css 的 .map-body） -->
+                <div class="map-body-top">
+                    <section class="panel" id="comment-panel" aria-labelledby="comment-title">
+                        <h2 class="section-title" id="comment-title">本次更新内容</h2>
+                        <div id="comment"></div>
+                    </section>
 
-                <!-- 每一站是一个版本，画成一条线路；当前查看的那一站由 map_page.js 标记 -->
-                <section class="panel panel-wide" id="version-history" aria-labelledby="history-title">
-                    <h2 class="section-title" id="history-title">版本时间线</h2>
-                    <p class="section-note">每个站点是一个版本，点选可查看那一版</p>
-                    <div class="timeline-scroller" id="timeline-scroller" tabindex="0" role="region"
-                        aria-label="版本时间线，可左右滚动">
-                        <ol class="timeline" id="timeline"></ol>
-                    </div>
-                </section>
+                    <!-- 每一站是一个版本，画成一条线路；当前查看的那一站由 map_page.js 标记 -->
+                    <section class="panel" id="version-history" aria-labelledby="history-title">
+                        <h2 class="section-title" id="history-title">版本时间线</h2>
+                        <p class="section-note">每个站点是一个版本，点选可查看那一版</p>
+                        <div class="timeline-scroller" id="timeline-scroller" tabindex="0" role="region"
+                            aria-label="版本时间线，可左右滚动">
+                            <ol class="timeline" id="timeline"></ol>
+                        </div>
+                    </section>
+                </div>
 
-                <section class="panel" aria-labelledby="disclaimer-title">
+                <section class="panel panel-disclaimer" aria-labelledby="disclaimer-title">
                     <h2 class="section-title" id="disclaimer-title">声明</h2>
                     <ul class="info-list" role="list">
                         <li>

@@ -6,10 +6,10 @@ const setInfo = (entry) => {
     document.getElementById("version").textContent = entry.version || "—";
     document.getElementById("map-date").textContent = formatDate(entry.time);
 
+    // 没有更新说明的图（如夜班车）：整块隐藏，时间线独占一行
     const hasComment = entry.comment.length > 0;
+    document.getElementById("comment-panel").hidden = !hasComment;
     const commentBox = document.getElementById("comment");
-    document.getElementById("comment-title").hidden = !hasComment;
-    commentBox.hidden = !hasComment;
     commentBox.replaceChildren();
     if (hasComment) {
         commentBox.append(el("ul", { class: "info-list", role: "list" },

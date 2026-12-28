@@ -1077,21 +1077,53 @@ kbd {
 
 /* ========== 8. 线路图页：查看器下方 ========== */
 
+/* 查看器下方分两层：上面一行是“本次更新内容”和“版本时间线”并排（5 : 7），下面“声明”横跨整宽。
+   窄到放不下时自动换行；没有更新说明的图把那一块整个隐藏，时间线就独占一行 */
 .map-body {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    /* 列的最小宽度必须是 0：时间线里二十多个站的固有宽度有 2000 多像素，用默认的 auto 会被它撑破 */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-7);
     padding-block: var(--space-7) var(--space-8);
 }
 
-.panel {
+.map-body-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-7);
     min-width: 0;
-    align-self: start;
 }
 
-.panel-wide {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+/* 允许区块比内容窄：时间线那块的固有宽度有 2000 多像素，不放开最小宽度的话它会独占一行并撑出屏幕 */
+.panel {
+    min-width: 0;
+}
+
+#comment-panel {
+    flex: 5 1 17rem;
+}
+
+#version-history {
+    flex: 7 1 24rem;
+}
+
+/* 声明是细则：用小字、在宽屏上排成两栏——整宽的一行太长，单栏又把页面拉得很高。
+   列表缩进放在每一项上（而不是整个列表上），两栏的项目符号才对得齐 */
+.panel-disclaimer .info-list {
+    display: block;
+    columns: 2;
+    column-gap: var(--space-7);
+    padding-inline-start: 0;
+    font-size: var(--text-sm);
+}
+
+.panel-disclaimer .info-list>li {
+    padding-inline-start: 1.25em;
+    break-inside: avoid;
+}
+
+.panel-disclaimer .info-list>li+li {
+    margin-top: var(--space-2);
 }
 
 .info-list {
@@ -1124,8 +1156,9 @@ kbd {
     --dot: 12px;
     position: relative;
     display: flex;
-    justify-content: space-between;
-    gap: var(--space-2);
+    /* 站与站之间不留缝，线路才能连成一条；视觉上的间距由每一站自己的左右内边距留出来。
+       不靠 justify-content 拉开站距：平分整行是下面 <li> 的事 */
+    gap: 0;
     width: max-content;
     min-width: 100%;
     margin: 0;
@@ -1133,20 +1166,25 @@ kbd {
     list-style: none;
 }
 
+/* 平分整行的是 <li>：它是 <ol> 的直接子元素，才是参与分配的那一层（写在里面的链接上不起作用）。
+   每一站首尾相接、不设最大宽度，站少、行宽的时候也不会被拉开空隙，线路才能连成一条 */
+.timeline>li {
+    flex: 1 0 6.25rem;
+}
+
+/* 链接铺满自己的 <li>：块级的弹性容器本来就占满一行宽 */
 .station {
     position: relative;
+    z-index: 0;
     display: flex;
-    flex: 1 0 6.25rem;
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    max-width: 10rem;
     padding: 0 var(--space-2) var(--space-3);
     border-radius: var(--radius);
     color: var(--ink-secondary);
     text-align: center;
     text-decoration: none;
-    transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 /* 线路：每一站画自己脚下的一段，首尾两站只画到圆心。
@@ -1161,13 +1199,22 @@ kbd {
     background-color: var(--accent);
 }
 
-.station:first-child::before {
+/* 首末两站只画到圆心，线从首站的圆心连到末站的圆心。
+   :first-child / :last-child 要写在外面的 <li> 上：每个链接都是自己 <li> 里唯一的子元素，
+   写在 .station 上会让每一站都当成首末站、各画半截，线就连不起来 */
+.timeline>li:first-child .station::before {
+    left: 50%;
     width: 50%;
 }
 
-.station:last-child::before {
-    left: 50%;
+.timeline>li:last-child .station::before {
+    left: 0;
     width: 50%;
+}
+
+/* 只有一个版本时没有线可画 */
+.timeline>li:only-child .station::before {
+    display: none;
 }
 
 .station-dot {
@@ -1182,10 +1229,26 @@ kbd {
     transition: transform var(--motion-fast) var(--ease-out);
 }
 
-.station:hover,
-.station:focus-visible,
-.station[aria-current="true"] {
+/* 悬停 / 选中时的底色：最多 10rem 宽、居中。站点本身可能很宽（站少、行宽），底色不跟着撑开 */
+.station::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    z-index: -1;
+    width: min(100%, 10rem);
+    content: "";
     background-color: var(--accent-soft);
+    border-radius: var(--radius);
+    opacity: 0;
+    transform: translateX(-50%);
+    transition: opacity var(--motion-fast) var(--ease-out);
+}
+
+.station:hover::after,
+.station:focus-visible::after,
+.station[aria-current="true"]::after {
+    opacity: 1;
 }
 
 .station:hover .station-dot,
@@ -1340,14 +1403,22 @@ kbd {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .map-body {
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-7);
+    .map-body-top {
+        flex-direction: column;
+        /* 单行弹性容器才会以容器宽度为准；多行时行宽会跟着最宽的子项走（时间线有 2000 多像素） */
+        flex-wrap: nowrap;
     }
 
-    .panel-wide {
-        grid-column: 1;
-        grid-row: auto;
+    /* 变成上下排之后，宽度上的弹性基准不能再当成高度用；宽度写死为整行。
+       选择器要带 ID：上面两块的 flex 是按 ID 写的，不带 ID 的复位会被它压住、不生效 */
+    #comment-panel,
+    #version-history {
+        flex: none;
+        width: 100%;
+    }
+
+    .panel-disclaimer .info-list {
+        columns: 1;
     }
 }
 
@@ -1430,7 +1501,8 @@ kbd {
         margin-top: var(--space-4);
     }
 
-    .station {
+    /* 手机上站距收窄（改的是 <li>，理由同上） */
+    .timeline>li {
         flex-basis: 5.5rem;
     }
 

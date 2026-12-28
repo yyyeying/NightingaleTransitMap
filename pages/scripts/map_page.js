@@ -110,7 +110,7 @@ const start = async () => {
     const latest = versions[versions.length - 1];
     if (!latest) {
         // 没有版本信息：收起依赖它的区块，只留说明和重新加载的去处
-        for (const id of ["map-meta", "version-history", "comment-title", "download-button"]) {
+        for (const id of ["map-meta", "version-history", "comment-panel", "download-button"]) {
             $(id).hidden = true;
         }
         showMapError("线路图信息加载失败。请稍后重试。", [{ href: location.href, label: "重新加载" }]);
@@ -172,7 +172,7 @@ const start = async () => {
 const showUnknownMap = () => {
     $("map-name").textContent = "没有找到这张线路图";
     document.title = "没有找到这张线路图 - 夜莺自制的线路图";
-    for (const id of ["map-meta", "version-history", "viewer-hint", "comment-title", "comment", "download-button"]) {
+    for (const id of ["map-meta", "version-history", "viewer-hint", "comment-panel", "download-button"]) {
         $(id).hidden = true;
     }
     showMapError("这个地址没有指定有效的线路图，可以从下面选择一张：",
