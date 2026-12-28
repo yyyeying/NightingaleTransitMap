@@ -4,70 +4,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="夜莺自制的北京公共交通线路图在线查看，支持缩放查看细节。">
-    <meta property="og:title" content="夜莺自制的线路图">
-    <meta property="og:description" content="夜莺自制的北京公共交通线路图在线查看，支持缩放查看细节。">
+    <meta name="description" content="夜莺自制的北京公共交通线路图，可在线缩放查看细节、浏览历史版本或下载原图。">
+    <meta name="theme-color" content="#F4F5F7">
+    <meta property="og:title" content="线路图 - 夜莺自制的线路图">
+    <meta property="og:description" content="夜莺自制的北京公共交通线路图，可在线缩放查看细节、浏览历史版本或下载原图。">
     <meta property="og:type" content="website">
     <link rel="icon" href="./resources/images/title.webp" type="image/webp">
-    <link rel="stylesheet" href="style.css">
-    <title>夜莺自制的线路图</title>
+    <title>线路图 - 夜莺自制的线路图</title>
+    <script>
+        // 在首帧之前按地址里的 name 设好这张图的强调色，避免页面先闪一下别的颜色。只接受登记过的三个值。
+        (function () {
+            var match = /[?&]name=(rail_beijing|night_beijing|brt_beijing)(?:&|$)/.exec(location.search);
+            if (match) {
+                document.documentElement.setAttribute("data-map", match[1]);
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="./style.css">
     <script src="./scripts/vendor/panzoom.min.js" defer></script>
     <script type="module" src="./scripts/map_page.js"></script>
 </head>
 
 <body>
-    <header class="page-header">
-        <!-- 顶部线路色带，纯装饰 -->
-        <img src="./resources/images/title.webp" class="title-img" alt="">
-        <div class="container">
-            <p class="title-alt">夜莺自制的</p>
-            <h1 class="title" id="map-name">线路图</h1>
+    <a class="skip-link" href="#viewer-frame">跳到线路图</a>
+
+    <div class="brand-stripe" aria-hidden="true"></div>
+
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a class="back-link" href="../index.html">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M12 19l-7-7 7-7"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" /></svg>
+                <span class="back-link-label">主页</span>
+            </a>
+            <!-- 三张图之间用真链接整页跳转：可以中键 / 右键在新标签页打开；当前这张由 map_page.js 标记 -->
+            <nav class="map-tabs" aria-label="切换线路图">
+                <a href="./map_page.html?name=rail_beijing" data-map="rail_beijing">轨道交通</a>
+                <a href="./map_page.html?name=night_beijing" data-map="night_beijing">夜班车</a>
+                <a href="./map_page.html?name=brt_beijing" data-map="brt_beijing">快速公交</a>
+            </nav>
         </div>
     </header>
 
-    <main class="container">
-        <nav class="page-nav" aria-label="页面导航">
-            <a href="../index.html" class="back-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path
-                        d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round" /></svg>返回主页</a>
-        </nav>
-
-        <section aria-labelledby="meta-title">
-            <h2 class="sr-only" id="meta-title">版本信息</h2>
-            <dl class="meta-list" id="map-meta">
-                <dt>版本号</dt>
-                <dd id="version">—</dd>
-                <dt>更新时间</dt>
-                <dd><span id="year"></span> 年 <span id="month"></span> 月 <span id="day"></span> 日</dd>
-            </dl>
-            <p class="hint" id="map-hint">
-                拖拽可以移动线路图，滚轮或双指可以缩放，也可以使用下方的按钮。<span class="kbd-hint">选中线路图后，还可以用键盘：<kbd>+</kbd>
-                    / <kbd>-</kbd> 缩放，方向键移动，<kbd>0</kbd> 复位。</span>
+    <main>
+        <section class="container map-head">
+            <p class="eyebrow">
+                <span class="line-badge" id="map-badge">线路图</span>
+                <span class="status-chip" id="map-status" hidden>最新版本</span>
             </p>
-        </section>
+            <h1 class="map-title" id="map-name">线路图</h1>
 
-        <section class="map-section" aria-label="线路图">
-            <div class="map-toolbar" id="map-toolbar">
-                <div class="map-controls" id="map-controls" role="group" aria-label="缩放控制">
-                    <button type="button" class="map-btn" id="zoom-out" aria-label="缩小" disabled><svg viewBox="0 0 24 24"
-                            aria-hidden="true" focusable="false"><path d="M5 12h14" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" /></svg><span class="map-btn-label">缩小</span></button>
-                    <output class="zoom-level" id="zoom-level" aria-label="当前缩放比例">100%</output>
-                    <button type="button" class="map-btn" id="zoom-in" aria-label="放大"><svg viewBox="0 0 24 24"
-                            aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" /></svg><span class="map-btn-label">放大</span></button>
-                    <button type="button" class="map-btn" id="zoom-reset" aria-label="复位缩放" disabled><svg viewBox="0 0 24 24"
-                            aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"
+            <div class="map-meta" id="map-meta">
+                <dl class="meta-list">
+                    <div class="meta-item">
+                        <dt>版本</dt>
+                        <dd id="version">—</dd>
+                    </div>
+                    <div class="meta-item">
+                        <dt>日期</dt>
+                        <dd id="map-date">—</dd>
+                    </div>
+                </dl>
+                <div class="map-actions">
+                    <button type="button" class="button" id="copy-link">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path
+                                d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round" /></svg><span class="map-btn-label">复位</span></button>
+                                stroke-linejoin="round" /></svg>
+                        复制链接
+                    </button>
+                    <a class="button" id="download-button" href="#" download>
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path
+                                d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" /></svg>
+                        下载原图 <span class="button-hint" id="download-size"></span>
+                    </a>
                 </div>
-                <a href="#" class="map-original" id="download-button" target="_blank" rel="noopener" hidden>打开原图</a>
             </div>
 
-            <!-- 容器可聚焦：选中后可用 + / - 缩放、方向键移动、0 复位（见 map_page.js） -->
-            <div class="map-container" id="map-container" tabindex="0" role="region" aria-label="线路图，可缩放和平移"
-                aria-describedby="map-hint" aria-busy="true">
-                <div class="loading-anim" id="loading-anim" role="status">
+            <p class="notice" id="version-notice" role="status" hidden></p>
+            <div class="banner" id="history-banner" hidden>
+                <p id="history-banner-text"></p>
+                <a class="button button-small" id="back-to-latest" href="#">回到最新版本</a>
+            </div>
+        </section>
+
+        <!-- 查看器。进入全屏时整个 section 铺满屏幕，所以控件要放在它里面。
+             viewer-frame 是 Panzoom 的父元素：不能有内边距（见 viewer.js） -->
+        <section class="viewer" id="viewer" aria-label="线路图">
+            <p class="viewer-title" id="viewer-title"></p>
+            <div class="viewer-frame" id="viewer-frame" tabindex="0" role="region" aria-label="线路图，可缩放和平移"
+                aria-describedby="viewer-hint" aria-busy="true">
+                <div class="viewer-loading" id="viewer-loading" role="status">
                     <div class="sk-wave" aria-hidden="true">
                         <div class="sk-wave-rect"></div>
                         <div class="sk-wave-rect"></div>
@@ -75,88 +105,168 @@
                         <div class="sk-wave-rect"></div>
                         <div class="sk-wave-rect"></div>
                     </div>
-                    <span class="loading-text" id="loading-text">画师正在赶来...</span>
+                    <span class="loading-text" id="viewer-loading-text">画师正在赶来...</span>
                 </div>
-                <img src="./resources/images/white.webp" alt="线路图" class="map" id="map-img" hidden>
-                <div class="map-error" id="map-error" hidden></div>
+                <!-- Panzoom 作用在 viewer-surface 上，里面两张图一起变换：
+                     屏幕展示图（缩小版，map_image.js 设置 src）在底下；原始分辨率的大图只在电脑上放大后加载，
+                     叠在上面、占同一个位置（viewer.js）。两张图都不许被拖拽 -->
+                <div class="viewer-surface" id="viewer-surface">
+                    <img class="viewer-image" id="map-img" alt="" draggable="false" hidden>
+                    <img class="viewer-image viewer-image-full" id="map-img-full" alt="" aria-hidden="true"
+                        draggable="false" hidden>
+                </div>
+                <div class="viewer-error" id="viewer-error" hidden></div>
+                <p class="viewer-tap-hint" aria-hidden="true">点按全屏查看</p>
+            </div>
+
+            <!-- 内嵌时吸附在视口底部，滚动长图时也够得着；触屏设备内嵌时只留“全屏查看”，放在图下方 -->
+            <div class="viewer-controls" id="viewer-controls" hidden>
+                <div class="viewer-cluster" role="group" aria-label="缩放控制">
+                    <button type="button" class="control-button" id="zoom-out" aria-label="缩小" disabled>
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                    </button>
+                    <span class="viewer-scale" id="zoom-level">100%</span>
+                    <button type="button" class="control-button" id="zoom-in" aria-label="放大">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path
+                                d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" /></svg>
+                    </button>
+                    <button type="button" class="control-button control-button-wide" id="zoom-reset" aria-label="复位缩放" disabled>
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path
+                                d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" /></svg>
+                        <span>复位</span>
+                    </button>
+                </div>
+                <button type="button" class="button button-accent" id="viewer-expand">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path
+                            d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" /></svg>
+                    全屏查看
+                </button>
+                <button type="button" class="button" id="viewer-collapse" hidden>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path
+                            d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" /></svg>
+                    退出全屏
+                </button>
             </div>
         </section>
 
-        <section class="info-section" aria-labelledby="comment-title">
-            <h2 class="little-title" id="comment-title">本次更新内容</h2>
-            <div id="comment"></div>
-        </section>
+        <div class="container">
+            <!-- 展示图在当前设备上画不出来、换成缩略图时才显示（map_page.js） -->
+            <p class="notice" id="viewer-reduced" role="status" hidden>当前设备的内存不足以显示清晰的线路图，已换成缩小版，放大后会比较模糊。想看细节可以在电脑上打开。</p>
+            <p class="viewer-hint" id="viewer-hint" hidden>
+                <span class="hint-fine">拖拽移动 · 按住 Ctrl 滚动或触控板双指缩放 · 双击放大<span class="kbd-hint"> ·
+                        键盘：<kbd>+</kbd> <kbd>-</kbd> 缩放，方向键移动，<kbd>0</kbd> 复位，<kbd>F</kbd> 全屏</span></span>
+                <span class="hint-coarse">点按线路图进入全屏，双指缩放、拖拽移动，双击放大</span>
+            </p>
 
-        <section class="info-section" aria-labelledby="disclaimer-title">
-            <h2 class="little-title" id="disclaimer-title">声明</h2>
-            <ul class="info-list" role="list">
-                <li>
-                    <span class="text">作品受著作权法保护。在未经授权的前提下，本线路图不可用于任何商业用途。</span>
-                </li>
-                <li>
-                    <span class="text">地图经过变形处理，不能作为现实测量参考。</span>
-                </li>
-                <li>
-                    <span class="text">请确保您在安全的环境下查看此线路图。</span>
-                </li>
-                <li>
-                    <span class="text">如果您对线路图或显示线路图的介质过敏，请您在医生的指导下查看本线路图。</span>
-                </li>
-                <li>
-                    <span class="text">当您下载或使用线路图时，我们默认您已经接受：</span>
-                    <ul role="list">
+            <div class="map-body">
+                <section class="panel" aria-labelledby="comment-title">
+                    <h2 class="section-title" id="comment-title">本次更新内容</h2>
+                    <div id="comment"></div>
+                </section>
+
+                <!-- 每一站是一个版本，画成一条线路；当前查看的那一站由 map_page.js 标记 -->
+                <section class="panel panel-wide" id="version-history" aria-labelledby="history-title">
+                    <h2 class="section-title" id="history-title">版本时间线</h2>
+                    <p class="section-note">每个站点是一个版本，点选可查看那一版</p>
+                    <div class="timeline-scroller" id="timeline-scroller" tabindex="0" role="region"
+                        aria-label="版本时间线，可左右滚动">
+                        <ol class="timeline" id="timeline"></ol>
+                    </div>
+                </section>
+
+                <section class="panel" aria-labelledby="disclaimer-title">
+                    <h2 class="section-title" id="disclaimer-title">声明</h2>
+                    <ul class="info-list" role="list">
                         <li>
-                            <span class="text">不能将本线路图用于社会实验、医学研究、核武器开发等用途；</span>
+                            <span class="text">作品受著作权法保护。在未经授权的前提下，本线路图不可用于任何商业用途。</span>
                         </li>
                         <li>
-                            <span class="text">不能将本线路图用于任何中华人民共和国法律所禁止的用途；</span>
+                            <span class="text">地图经过变形处理，不能作为现实测量参考。</span>
                         </li>
                         <li>
-                            <span class="text">本线路图中的任何信息都不能反映其作者和读者的性别、国籍、饮食习惯、政治立场、宗教信仰等属性；</span>
+                            <span class="text">请确保您在安全的环境下查看此线路图。</span>
                         </li>
                         <li>
-                            <span class="text">若因运营单位或其他不可抗力因素造成列车晚点、延误、事故、取消，从而造成您的行程延误、行程取消、错过重大活动等后果，我们无法为其负责。</span>
+                            <span class="text">如果您对线路图或显示线路图的介质过敏，请您在医生的指导下查看本线路图。</span>
+                        </li>
+                        <li>
+                            <span class="text">当您下载或使用线路图时，我们默认您已经接受：</span>
+                            <ul role="list">
+                                <li>
+                                    <span class="text">不能将本线路图用于社会实验、医学研究、核武器开发等用途；</span>
+                                </li>
+                                <li>
+                                    <span class="text">不能将本线路图用于任何中华人民共和国法律所禁止的用途；</span>
+                                </li>
+                                <li>
+                                    <span class="text">本线路图中的任何信息都不能反映其作者和读者的性别、国籍、饮食习惯、政治立场、宗教信仰等属性；</span>
+                                </li>
+                                <li>
+                                    <span class="text">若因运营单位或其他不可抗力因素造成列车晚点、延误、事故、取消，从而造成您的行程延误、行程取消、错过重大活动等后果，我们无法为其负责。</span>
+                                </li>
+                            </ul>
                         </li>
                     </ul>
-                </li>
-            </ul>
-        </section>
+                </section>
+            </div>
+        </div>
     </main>
 
-    <footer class="container">
-        <section class="info-section">
-            <h2 class="little-title">项目地址</h2>
-            <p class="link-line">
-                <a href="https://github.com/yyyeying/NightingaleTransitMap" class="link">GitHub</a>
-                <a href="https://gitee.com/yyyeying/nightingale-transit-map" class="link">Gitee</a>
+    <footer class="site-footer" id="contact">
+        <div class="container footer-grid">
+            <section class="footer-section" aria-labelledby="project-title">
+                <h2 class="footer-title" id="project-title">项目地址</h2>
+                <p class="link-line">
+                    <a href="https://github.com/yyyeying/NightingaleTransitMap" class="link">GitHub</a>
+                    <a href="https://gitee.com/yyyeying/nightingale-transit-map" class="link">Gitee</a>
+                </p>
+            </section>
+            <!-- 以下联系作者区块与 index.html 中的同名区块内容相同，修改时请同步两处 -->
+            <section class="footer-section contact" aria-labelledby="contact-title">
+                <h2 class="footer-title" id="contact-title">联系作者</h2>
+                <ul class="link-list" role="list">
+                    <li>
+                        <a href="https://weibo.com/yyyeying/profile" class="link">
+                            <span class="author">微博</span>
+                            <span class="name">夜莺夜影XWB</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://space.bilibili.com/5379445" class="link">
+                            <span class="author">B站</span>
+                            <span class="name">夜莺夜影</span>
+                        </a>
+                    </li>
+                    <li class="wechat">
+                        <button type="button" class="link wechat-toggle" aria-expanded="false" aria-controls="wechat-qrcode">
+                            <span class="author">公众号</span>
+                            <span class="name">夜语莺声</span>
+                        </button>
+                        <img src="./resources/images/qrcode.webp" class="qrcode" id="wechat-qrcode" alt="夜语莺声公众号二维码">
+                    </li>
+                </ul>
+            </section>
+        </div>
+        <div class="container footer-bottom">
+            <!-- 访问量：数值到达后才显示（见 home.js），避免服务不可用时出现空壳 -->
+            <p class="visitor-count" id="visitor-count" hidden>
+                <span id="busuanzi_container_site_pv">访问量 <span id="busuanzi_value_site_pv"></span> 次</span>
+                <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
             </p>
-        </section>
-        <!-- 以下联系作者区块与 index.html 中的同名区块内容相同，修改时请同步两处 -->
-        <section class="info-section contact">
-            <h2 class="little-title">联系作者</h2>
-            <ul class="link-list" role="list">
-                <li>
-                    <a href="https://weibo.com/yyyeying/profile" class="link">
-                        <span class="author">微博</span>
-                        <span class="name">夜莺夜影XWB</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="https://space.bilibili.com/5379445" class="link">
-                        <span class="author">B站</span>
-                        <span class="name">夜莺夜影</span>
-                    </a>
-                </li>
-                <li class="wechat">
-                    <button type="button" class="link wechat-toggle" aria-expanded="false" aria-controls="wechat-qrcode">
-                        <span class="author">公众号</span>
-                        <span class="name">夜语莺声</span>
-                    </button>
-                    <img src="./resources/images/qrcode.webp" class="qrcode" id="wechat-qrcode" alt="夜语莺声公众号二维码">
-                </li>
-            </ul>
-        </section>
+            <p class="colophon">线路图由夜莺绘制，受著作权法保护。</p>
+        </div>
     </footer>
+
+    <p class="toast" id="toast" role="status"></p>
+    <p class="sr-only" role="status" id="viewer-status"></p>
 </body>
 
 </html>

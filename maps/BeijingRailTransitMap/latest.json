@@ -4,5 +4,31 @@
         "year": 2026,
         "month": 12,
         "day": 26
+    },
+    "version": "8.12.2",
+    "comment": [
+        "22号线4座车站更名：农业中关村改为马昌营，马坊改为马坊物流港，燕郊南改为燕郊，慈云寺桥改为慈云寺。",
+        "调整运河商务区、芙蓉西路、物资学院路、国农港、潮白大街、神威大街的英文名。",
+        "线路索引中19号线与22号线的图标对调。"
+    ],
+    "webp": {
+        "bytes": 8975714,
+        "width": 16300,
+        "height": 14400
+    },
+    "jpg": {
+        "bytes": 23011722
+    },
+    "display": {
+        "bytes": 1267082,
+        "width": 5212,
+        "height": 4604,
+        "file": "BeijingRailTransitMap@5212x.webp"
+    },
+    "preview": {
+        "bytes": 327452,
+        "width": 2048,
+        "height": 1809,
+        "file": "BeijingRailTransitMap@2048x.webp"
     }
 }

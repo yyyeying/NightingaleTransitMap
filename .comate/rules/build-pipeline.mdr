@@ -1,5 +1,5 @@
 ---
-description: 添加/修改地图版本数据与构建脚本时的约定(运行 build、目录命名、info.json/latest.json 结构)
+description: 添加/修改地图版本数据与构建脚本时的约定(运行 build、目录命名、手写 info.json、脚本生成的 info.json/latest.json 结构、展示图与缩略图)
 globs: build/**/*.py, maps/**
 alwaysApply: false
 ---
@@ -19,8 +19,9 @@ alwaysApply: false
        "comment": ["更新说明1", "更新说明2"]
    }
    ```
-   `time` 必须与目录名日期一致。
+   `time` 必须与目录名日期一致(脚本只从目录名取日期)。
 4. 在仓库根目录运行 `python build/get_map_info.py`。
+5. 把生成的顶层 JSON、新生成的图片和手写的 `info.json` 一起提交。
 
 ## 构建脚本行为
 
@@ -28,11 +29,21 @@ alwaysApply: false
 
 - 解析每个 `maps/<MapName>/<YYYYMMDD>/` 目录名前 8 位为年/月/日
 - 若对应 `.webp` 不存在,用 Pillow 把 `.jpg` 转为 `.webp`(quality=100, method=6)
-- 生成顶层 `maps/<MapName>/info.json`(全部版本数组,`time` 键)
-- 生成 `maps/<MapName>/latest.json`(仅最新版本单项,`time` 键)
+- 若屏幕展示图 `<名称>@<宽度>x.webp` 不存在,把 `.jpg` 等比缩小生成(宽 ≤ 6000 且总像素 ≤ 2400 万,quality=90, method=6);若缩略图 `<名称>@2048x.webp` 不存在,同样生成(宽 ≤ 2048 且总像素 ≤ 400 万)。原图本来就在上限之内的档位不生成
+- 读取每个版本手写的 `info.json`,取其中的 `version` 和 `comment`(文件缺失或格式不对时给出警告,构建继续)
+- 生成顶层 `maps/<MapName>/info.json`(全部版本数组)和 `latest.json`(仅最新版本一项),按 UTF-8 写入。每一项包含:
+  `dir`、`time`(取自目录名)、`version`、`comment`(只在有内容时出现)、`webp{width, height, bytes}`(原始分辨率图)、`jpg{bytes}`、`display{file, width, height, bytes}`(屏幕展示图)、`preview{file, width, height, bytes}`(缩略图)
+
+## 为什么要分档
+
+原始分辨率的图有上亿像素,解码后要占近 1 GB 内存,手机浏览器画不出来(不报错,只是一片空白,放大时整页白屏)。页面平时只显示缩小过的展示图;展示图也画不出来时退到缩略图。原始分辨率的图只在电脑上放大后补加载。上限都写在脚本顶部。
 
 ## 禁止
 
 - 不要手改顶层 `info.json` 与 `latest.json`(由脚本生成)。
-- 不要用 `date` 键,统一用 `time`(代码 `set_info.js` 读取 `info.time`)。
-- `time` 与目录名日期不一致会导致页面显示错误日期。
+- 不要用 `date` 键,统一用 `time`。
+- 顶层 JSON 的字段只增不改名:浏览器和 CDN 里可能还缓存着旧的 JSON,页面依赖这些字段名。
+- 不要用版本号当版本的键:不同日期的版本号可能相同,一律用目录日期。
+- 缩小图片时不要只限宽度:要同时限制总像素(接近正方形的图会超出一大截)。
+- 改了展示图 / 缩略图的尺寸或质量上限后,删掉旧的 `@…x.webp` 再构建,不要让新旧两套文件并存。
+- 改了脚本的输出格式后,不要把脚本、生成的 JSON 和生成的图片分开提交:CI 机器人会补推一次,两次 Pages 部署相撞会让线上停在旧版。

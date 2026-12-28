@@ -5,6 +5,27 @@
             "year": 2020,
             "month": 5,
             "day": 28
+        },
+        "version": "1.0.1",
+        "webp": {
+            "bytes": 1678728,
+            "width": 11129,
+            "height": 8501
+        },
+        "jpg": {
+            "bytes": 4918305
+        },
+        "display": {
+            "bytes": 504146,
+            "width": 5605,
+            "height": 4281,
+            "file": "BeijingBRTMap@5605x.webp"
+        },
+        "preview": {
+            "bytes": 114912,
+            "width": 2047,
+            "height": 1564,
+            "file": "BeijingBRTMap@2047x.webp"
         }
     },
     {
@@ -13,6 +34,27 @@
             "year": 2023,
             "month": 1,
             "day": 1
+        },
+        "version": "2.0.0",
+        "webp": {
+            "bytes": 954786,
+            "width": 10881,
+            "height": 8854
+        },
+        "jpg": {
+            "bytes": 3715440
+        },
+        "display": {
+            "bytes": 282306,
+            "width": 5430,
+            "height": 4419,
+            "file": "BeijingBRTMap@5430x.webp"
+        },
+        "preview": {
+            "bytes": 71930,
+            "width": 2048,
+            "height": 1666,
+            "file": "BeijingBRTMap@2048x.webp"
         }
     },
     {
@@ -21,6 +63,27 @@
             "year": 2026,
             "month": 2,
             "day": 7
+        },
+        "version": "2.0.2",
+        "webp": {
+            "bytes": 945260,
+            "width": 10881,
+            "height": 8854
+        },
+        "jpg": {
+            "bytes": 3696737
+        },
+        "display": {
+            "bytes": 279376,
+            "width": 5430,
+            "height": 4419,
+            "file": "BeijingBRTMap@5430x.webp"
+        },
+        "preview": {
+            "bytes": 71164,
+            "width": 2048,
+            "height": 1666,
+            "file": "BeijingBRTMap@2048x.webp"
         }
     }
 ]

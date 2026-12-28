@@ -4,5 +4,26 @@
         "year": 2026,
         "month": 2,
         "day": 7
+    },
+    "version": "2.0.2",
+    "webp": {
+        "bytes": 945260,
+        "width": 10881,
+        "height": 8854
+    },
+    "jpg": {
+        "bytes": 3696737
+    },
+    "display": {
+        "bytes": 279376,
+        "width": 5430,
+        "height": 4419,
+        "file": "BeijingBRTMap@5430x.webp"
+    },
+    "preview": {
+        "bytes": 71164,
+        "width": 2048,
+        "height": 1666,
+        "file": "BeijingBRTMap@2048x.webp"
     }
 }

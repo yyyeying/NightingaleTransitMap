@@ -5,6 +5,27 @@
             "year": 2022,
             "month": 1,
             "day": 15
+        },
+        "version": "2.0.2",
+        "webp": {
+            "bytes": 9478968,
+            "width": 16320,
+            "height": 16354
+        },
+        "jpg": {
+            "bytes": 25638140
+        },
+        "display": {
+            "bytes": 1164600,
+            "width": 4893,
+            "height": 4904,
+            "file": "BeijingNightBusMap@4893x.webp"
+        },
+        "preview": {
+            "bytes": 313562,
+            "width": 1997,
+            "height": 2002,
+            "file": "BeijingNightBusMap@1997x.webp"
         }
     },
     {
@@ -13,6 +34,27 @@
             "year": 2023,
             "month": 6,
             "day": 10
+        },
+        "version": "2.0.3",
+        "webp": {
+            "bytes": 9299150,
+            "width": 16320,
+            "height": 16354
+        },
+        "jpg": {
+            "bytes": 25674541
+        },
+        "display": {
+            "bytes": 1166160,
+            "width": 4893,
+            "height": 4904,
+            "file": "BeijingNightBusMap@4893x.webp"
+        },
+        "preview": {
+            "bytes": 314674,
+            "width": 1997,
+            "height": 2002,
+            "file": "BeijingNightBusMap@1997x.webp"
         }
     },
     {
@@ -21,6 +63,27 @@
             "year": 2026,
             "month": 1,
             "day": 6
+        },
+        "version": "2.1.0",
+        "webp": {
+            "bytes": 9427674,
+            "width": 16320,
+            "height": 16354
+        },
+        "jpg": {
+            "bytes": 25437940
+        },
+        "display": {
+            "bytes": 1147266,
+            "width": 4893,
+            "height": 4904,
+            "file": "BeijingNightBusMap@4893x.webp"
+        },
+        "preview": {
+            "bytes": 302824,
+            "width": 1997,
+            "height": 2002,
+            "file": "BeijingNightBusMap@1997x.webp"
         }
     },
     {
@@ -29,6 +92,27 @@
             "year": 2026,
             "month": 2,
             "day": 9
+        },
+        "version": "2.1.1",
+        "webp": {
+            "bytes": 9327796,
+            "width": 16320,
+            "height": 16354
+        },
+        "jpg": {
+            "bytes": 25127495
+        },
+        "display": {
+            "bytes": 1128060,
+            "width": 4893,
+            "height": 4904,
+            "file": "BeijingNightBusMap@4893x.webp"
+        },
+        "preview": {
+            "bytes": 295976,
+            "width": 1997,
+            "height": 2002,
+            "file": "BeijingNightBusMap@1997x.webp"
         }
     }
 ]

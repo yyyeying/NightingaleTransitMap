@@ -5,6 +5,31 @@
             "year": 2022,
             "month": 12,
             "day": 26
+        },
+        "version": "8.0.3",
+        "comment": [
+            "调整市郊铁路怀密线时刻表。",
+            "校正其他市郊铁路线路时刻表。"
+        ],
+        "webp": {
+            "bytes": 7006906,
+            "width": 14500,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 18955783
+        },
+        "display": {
+            "bytes": 1154544,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 313036,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -13,6 +38,30 @@
             "year": 2022,
             "month": 12,
             "day": 31
+        },
+        "version": "8.0.5",
+        "comment": [
+            "增加16号线木樨地站（与1号线木樨地站免费出站换乘）、达官营站（换乘7号线）、红莲南路站、东管头南站（换乘房山线）、丰台站（换乘10号线）、丰台南路站（换乘9号线）、富丰桥站、看丹站、榆树庄站。"
+        ],
+        "webp": {
+            "bytes": 6904442,
+            "width": 14500,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 18718713
+        },
+        "display": {
+            "bytes": 1139664,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 310808,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -21,6 +70,30 @@
             "year": 2023,
             "month": 1,
             "day": 18
+        },
+        "version": "8.1.0",
+        "comment": [
+            "增加9号线-房山线直通线。"
+        ],
+        "webp": {
+            "bytes": 6796144,
+            "width": 14500,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 18881610
+        },
+        "display": {
+            "bytes": 1149182,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 313966,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -29,6 +102,30 @@
             "year": 2023,
             "month": 1,
             "day": 19
+        },
+        "version": "8.1.1",
+        "comment": [
+            "增加9号线-房山线直通线。"
+        ],
+        "webp": {
+            "bytes": 6966188,
+            "width": 14500,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 19240916
+        },
+        "display": {
+            "bytes": 1175918,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 319436,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -37,6 +134,32 @@
             "year": 2023,
             "month": 2,
             "day": 3
+        },
+        "version": "8.2.0",
+        "comment": [
+            "昌平线清河小营桥站、学知园站、六道口站（与15号线换乘）、学院桥站、西土城站（与10号线换乘）开通。",
+            "更改“暂缓开通”的英文为“Not in service”",
+            "更改六里桥站的英文名为“Liuliqiao”，六里桥东站的英文名为“Liuliqiao East”"
+        ],
+        "webp": {
+            "bytes": 7006846,
+            "width": 14500,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 19332224
+        },
+        "display": {
+            "bytes": 1182786,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 321198,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -45,6 +168,32 @@
             "year": 2023,
             "month": 2,
             "day": 4
+        },
+        "version": "8.2.1",
+        "comment": [
+            "昌平线清河小营桥站、学知园站、六道口站（与15号线换乘）、学院桥站、西土城站（与10号线换乘）开通。",
+            "更改“暂缓开通”的英文为“Not in service”",
+            "更改六里桥站的英文名为“Liuliqiao”，六里桥东站的英文名为“Liuliqiao East”"
+        ],
+        "webp": {
+            "bytes": 7005824,
+            "width": 14500,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 19333023
+        },
+        "display": {
+            "bytes": 1182834,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 321270,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -53,6 +202,31 @@
             "year": 2023,
             "month": 3,
             "day": 18
+        },
+        "version": "8.3.2",
+        "comment": [
+            "6号线、16号线二里沟站开通。",
+            "10号线三元桥站恢复运营。"
+        ],
+        "webp": {
+            "bytes": 7211804,
+            "width": 14500,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 20126328
+        },
+        "display": {
+            "bytes": 1183568,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 320974,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -61,6 +235,31 @@
             "year": 2023,
             "month": 7,
             "day": 1
+        },
+        "version": "8.4.1",
+        "comment": [
+            "更改副中心线、S2线、怀密线时刻表",
+            "试点增加无障碍设施标注"
+        ],
+        "webp": {
+            "bytes": 7436280,
+            "width": 14500,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 20717133
+        },
+        "display": {
+            "bytes": 1230254,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 333778,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -69,6 +268,30 @@
             "year": 2023,
             "month": 10,
             "day": 11
+        },
+        "version": "8.4.2",
+        "comment": [
+            "更改S2线、怀密线时刻表"
+        ],
+        "webp": {
+            "bytes": 3541436,
+            "width": 8000,
+            "height": 7946
+        },
+        "jpg": {
+            "bytes": 9352285
+        },
+        "display": {
+            "bytes": 1270852,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 343538,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -77,6 +300,30 @@
             "year": 2023,
             "month": 11,
             "day": 25
+        },
+        "version": "8.5.0",
+        "comment": [
+            "修改2号线东四十条站运营状态。"
+        ],
+        "webp": {
+            "bytes": 3526998,
+            "width": 8000,
+            "height": 7946
+        },
+        "jpg": {
+            "bytes": 9295927
+        },
+        "display": {
+            "bytes": 1258376,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 339826,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -85,6 +332,32 @@
             "year": 2023,
             "month": 12,
             "day": 30
+        },
+        "version": "8.6.0",
+        "comment": [
+            "开通11号线模式口站。",
+            "开通16号线苏州街站、洪泰庄站、宛平城站。",
+            "开通17号线工人体育场站、左家庄站、西坝河站、太阳宫站、红军营站、清河营站、天通苑东站、未来科学城站、未来科学城北站。将望京西站、东大桥站、永安里站、广渠门外站、潘家园西站标注为暂缓开通。"
+        ],
+        "webp": {
+            "bytes": 3509344,
+            "width": 8000,
+            "height": 7946
+        },
+        "jpg": {
+            "bytes": 9260416
+        },
+        "display": {
+            "bytes": 1252450,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 338686,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -93,6 +366,30 @@
             "year": 2024,
             "month": 2,
             "day": 28
+        },
+        "version": "8.6.1",
+        "comment": [
+            "修改2号线东四十条站运营状态。"
+        ],
+        "webp": {
+            "bytes": 7403516,
+            "width": 14500,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 20606575
+        },
+        "display": {
+            "bytes": 1219476,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 329502,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -101,6 +398,30 @@
             "year": 2024,
             "month": 9,
             "day": 29
+        },
+        "version": "8.7.0",
+        "comment": [
+            "增加京津城际铁路。修改北京南站、亦庄火车站的换乘站图标。"
+        ],
+        "webp": {
+            "bytes": 7551260,
+            "width": 14500,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 21060494
+        },
+        "display": {
+            "bytes": 1241720,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 337542,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -109,6 +430,45 @@
             "year": 2024,
             "month": 12,
             "day": 15
+        },
+        "version": "8.8.1",
+        "comment": [
+            "修改昌平线朱房北站的运营状态，由暂缓开通改为开通。",
+            "增加昌平线蓟门桥站，与12号线换乘。",
+            "增加3号线东四十条站至东坝北站区间。",
+            "增加12号线四季青桥站至东坝北站区间。",
+            "修改2号线东四十条站为换乘站。",
+            "修改4号线人民大学站为换乘站。",
+            "修改5号线和平西桥站为换乘站。",
+            "修改8号线安华桥站为换乘站，",
+            "修改10号线长春桥、团结湖站为换乘站。",
+            "修改10号线/首都机场线三元桥站为复合换乘站，其中10号线与12号线直接换乘，首都机场线与其他两条线路出站付费换乘。",
+            "修改13号线大钟寺站为出站免费换乘站，光熙门站为普通换乘站。",
+            "修改14号线朝阳公园站为换乘站。",
+            "修改16号线苏州桥站为换乘站。",
+            "修改17号线西坝河站、工人体育场站为换乘站。",
+            "修改19号线北太平庄站为换乘站。",
+            "修改京哈高铁北京朝阳站为出站付费换乘站，"
+        ],
+        "webp": {
+            "bytes": 7728932,
+            "width": 14500,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 21539520
+        },
+        "display": {
+            "bytes": 1275768,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 348130,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -117,6 +477,30 @@
             "year": 2024,
             "month": 12,
             "day": 28
+        },
+        "version": "8.8.2",
+        "comment": [
+            "增加怀兴城际铁路。"
+        ],
+        "webp": {
+            "bytes": 7834724,
+            "width": 14500,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 21844963
+        },
+        "display": {
+            "bytes": 1293456,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 352924,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -125,6 +509,32 @@
             "year": 2025,
             "month": 7,
             "day": 10
+        },
+        "version": "8.8.5",
+        "comment": [
+            "修改16号线丽泽商务区站的运营状态。",
+            "修改1号线八角游乐园站的运营状态。",
+            "重新核对市郊铁路的时刻表。"
+        ],
+        "webp": {
+            "bytes": 7785828,
+            "width": 14500,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 21722480
+        },
+        "display": {
+            "bytes": 1282008,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 350962,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -133,6 +543,36 @@
             "year": 2025,
             "month": 12,
             "day": 27
+        },
+        "version": "8.9.1",
+        "comment": [
+            "修改8号线大红门站的运营状态。",
+            "调整S2线，删除黄土店站至南口站区间，并修改时刻表。",
+            "增加6号线潞阳站。",
+            "标注6号线北运河东站为铁路换乘站。",
+            "增加17号线中段。",
+            "增加18号线。",
+            "修改副中心线通州站为中仓站。"
+        ],
+        "webp": {
+            "bytes": 7877768,
+            "width": 14500,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 21823378
+        },
+        "display": {
+            "bytes": 1299878,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 357494,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -141,6 +581,31 @@
             "year": 2026,
             "month": 1,
             "day": 31
+        },
+        "version": "8.9.2",
+        "comment": [
+            "更新市郊铁路的时刻表。",
+            "修改17号线望京西站的运营状态。"
+        ],
+        "webp": {
+            "bytes": 7877192,
+            "width": 14500,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 21797712
+        },
+        "display": {
+            "bytes": 1300568,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 358366,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -149,6 +614,30 @@
             "year": 2026,
             "month": 2,
             "day": 15
+        },
+        "version": "8.9.3",
+        "comment": [
+            "修改地铁1号线古城站、八宝山站的运营状态。"
+        ],
+        "webp": {
+            "bytes": 7880736,
+            "width": 14500,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 21807783
+        },
+        "display": {
+            "bytes": 1301034,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 358220,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -157,6 +646,30 @@
             "year": 2026,
             "month": 5,
             "day": 16
+        },
+        "version": "8.10.0",
+        "comment": [
+            "修改地铁1号线古城站、八宝山站、苹果园站的运营状态。"
+        ],
+        "webp": {
+            "bytes": 7860446,
+            "width": 14500,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 21757997
+        },
+        "display": {
+            "bytes": 1298482,
+            "width": 4915,
+            "height": 4882,
+            "file": "BeijingRailTransitMap@4915x.webp"
+        },
+        "preview": {
+            "bytes": 357708,
+            "width": 2006,
+            "height": 1993,
+            "file": "BeijingRailTransitMap@2006x.webp"
         }
     },
     {
@@ -165,6 +678,31 @@
             "year": 2026,
             "month": 6,
             "day": 30
+        },
+        "version": "8.10.0",
+        "comment": [
+            "修改地铁6号线通运门站的运营状态。",
+            "按照已公示的车站名称绘制一些未开通的线路。"
+        ],
+        "webp": {
+            "bytes": 8769442,
+            "width": 16300,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 22601004
+        },
+        "display": {
+            "bytes": 1236124,
+            "width": 5212,
+            "height": 4604,
+            "file": "BeijingRailTransitMap@5212x.webp"
+        },
+        "preview": {
+            "bytes": 319696,
+            "width": 2048,
+            "height": 1809,
+            "file": "BeijingRailTransitMap@2048x.webp"
         }
     },
     {
@@ -173,6 +711,30 @@
             "year": 2026,
             "month": 7,
             "day": 1
+        },
+        "version": "8.11.1",
+        "comment": [
+            "增加副中心线衙门口东站、后吕村站、房山东站。修改时刻表。"
+        ],
+        "webp": {
+            "bytes": 8834972,
+            "width": 16300,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 22685144
+        },
+        "display": {
+            "bytes": 1247718,
+            "width": 5212,
+            "height": 4604,
+            "file": "BeijingRailTransitMap@5212x.webp"
+        },
+        "preview": {
+            "bytes": 322486,
+            "width": 2048,
+            "height": 1809,
+            "file": "BeijingRailTransitMap@2048x.webp"
         }
     },
     {
@@ -181,6 +743,32 @@
             "year": 2026,
             "month": 12,
             "day": 26
+        },
+        "version": "8.12.2",
+        "comment": [
+            "22号线4座车站更名：农业中关村改为马昌营，马坊改为马坊物流港，燕郊南改为燕郊，慈云寺桥改为慈云寺。",
+            "调整运河商务区、芙蓉西路、物资学院路、国农港、潮白大街、神威大街的英文名。",
+            "线路索引中19号线与22号线的图标对调。"
+        ],
+        "webp": {
+            "bytes": 8975714,
+            "width": 16300,
+            "height": 14400
+        },
+        "jpg": {
+            "bytes": 23011722
+        },
+        "display": {
+            "bytes": 1267082,
+            "width": 5212,
+            "height": 4604,
+            "file": "BeijingRailTransitMap@5212x.webp"
+        },
+        "preview": {
+            "bytes": 327452,
+            "width": 2048,
+            "height": 1809,
+            "file": "BeijingRailTransitMap@2048x.webp"
         }
     }
 ]

@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="夜莺自制的北京公共交通线路图，包含北京市轨道交通线路图、夜班车线路图和快速公交线路图。">
+    <meta name="description" content="夜莺自制的北京公共交通线路图，包含北京市轨道交通线路图、夜班车线路图和快速公交线路图，持续更新，可在线缩放查看或下载原图。">
+    <meta name="theme-color" content="#F4F5F7">
     <meta property="og:title" content="夜莺自制的线路图">
     <meta property="og:description" content="夜莺自制的北京公共交通线路图，包含轨道交通、夜班车和快速公交线路图。">
     <meta property="og:type" content="website">
@@ -15,80 +16,138 @@
 </head>
 
 <body>
-    <header class="page-header">
-        <!-- 顶部线路色带，纯装饰 -->
-        <img src="./pages/resources/images/title.webp" class="title-img" alt="">
-        <div class="container">
-            <h1 class="site-title">
-                <span class="title-alt">夜莺自制的</span>
-                <span class="title">线路图</span>
-            </h1>
-            <p class="tagline">夜莺自制的北京公共交通线路图，包含轨道交通、夜班车和快速公交线路图。</p>
-            <!-- 访问量：数值到达后才显示（见 home.js），避免服务不可用时出现“访问量 次”的空壳 -->
-            <p class="visitor-count" id="visitor-count" hidden>
-                <span id="busuanzi_container_site_pv">访问量 <span id="busuanzi_value_site_pv"></span> 次</span>
-                <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
-            </p>
+    <a class="skip-link" href="#maps">跳到线路图列表</a>
+
+    <!-- 顶部线路色带：取自线路图里的线路配色，纯装饰 -->
+    <div class="brand-stripe" aria-hidden="true"></div>
+
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a class="wordmark" href="./index.html">夜莺自制的线路图</a>
+            <nav class="topbar-nav" aria-label="页内导航">
+                <a href="#maps">线路图</a>
+                <a href="#recent" id="recent-link" hidden>最近更新</a>
+                <a href="#contact">联系作者</a>
+            </nav>
         </div>
     </header>
 
     <main>
-        <nav class="map-entrances" aria-label="线路图列表">
-            <h2 class="sr-only">选择要查看的线路图</h2>
-            <a class="map-entrance rail" href="./pages/map_page.html?name=rail_beijing" data-hover-image="./pages/resources/images/map_entrance_background_rail.webp">
-                <span class="map-entrance-name">北京市轨道交通线路图</span>
-                <span class="map-entrance-hint" aria-hidden="true">查看<svg viewBox="0 0 24 24" focusable="false"><path
-                            d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round" /></svg></span>
-            </a>
-            <a class="map-entrance night" href="./pages/map_page.html?name=night_beijing" data-hover-image="./pages/resources/images/map_entrance_background_night.webp">
-                <span class="map-entrance-name">北京市夜班车线路图</span>
-                <span class="map-entrance-hint" aria-hidden="true">查看<svg viewBox="0 0 24 24" focusable="false"><path
-                            d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round" /></svg></span>
-            </a>
-            <a class="map-entrance brt" href="./pages/map_page.html?name=brt_beijing" data-hover-image="./pages/resources/images/map_entrance_background_brt.webp">
-                <span class="map-entrance-name">北京市快速公交线路图</span>
-                <span class="map-entrance-hint" aria-hidden="true">查看<svg viewBox="0 0 24 24" focusable="false"><path
-                            d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round" /></svg></span>
-            </a>
-        </nav>
-    </main>
-
-    <footer class="container">
-        <section class="info-section">
-            <h2 class="little-title">项目地址</h2>
-            <p class="link-line">
-                <a href="https://github.com/yyyeying/NightingaleTransitMap" class="link">GitHub</a>
-                <a href="https://gitee.com/yyyeying/nightingale-transit-map" class="link">Gitee</a>
-            </p>
+        <section class="container hero">
+            <p class="eyebrow">北京公共交通 · 手工绘制</p>
+            <h1 class="hero-title">
+                <span class="hero-title-light">夜莺自制的</span>
+                <span class="hero-title-strong">线路图</span>
+            </h1>
+            <p class="hero-text">手工绘制的北京公共交通线路图：轨道交通、夜班车和快速公交。持续更新，可在线放大查看细节，也可以下载原图。</p>
         </section>
-        <!-- 以下联系作者区块与 map_page.html 中的同名区块内容相同，修改时请同步两处 -->
-        <section class="info-section contact">
-            <h2 class="little-title">联系作者</h2>
-            <ul class="link-list" role="list">
+
+        <section class="container section" id="maps" aria-labelledby="maps-title">
+            <h2 class="section-title" id="maps-title">选择一张线路图</h2>
+            <ul class="map-grid" role="list">
                 <li>
-                    <a href="https://weibo.com/yyyeying/profile" class="link">
-                        <span class="author">微博</span>
-                        <span class="name">夜莺夜影XWB</span>
+                    <a class="map-card" data-map="rail_beijing" href="./pages/map_page.html?name=rail_beijing">
+                        <span class="map-card-media">
+                            <img src="./pages/resources/images/map_card_rail.webp" width="960" height="540" alt="" decoding="async">
+                            <span class="line-badge" data-map="rail_beijing">轨道交通</span>
+                        </span>
+                        <span class="map-card-body">
+                            <span class="map-card-name">北京市轨道交通线路图</span>
+                            <!-- 版本、日期和更新摘要由 home.js 填入，拿不到时保持隐藏 -->
+                            <span class="map-card-meta" hidden></span>
+                            <span class="map-card-teaser" hidden></span>
+                            <span class="map-card-action">查看线路图<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"
+                                    focusable="false"><path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                        </span>
                     </a>
                 </li>
                 <li>
-                    <a href="https://space.bilibili.com/5379445" class="link">
-                        <span class="author">B站</span>
-                        <span class="name">夜莺夜影</span>
+                    <a class="map-card" data-map="night_beijing" href="./pages/map_page.html?name=night_beijing">
+                        <span class="map-card-media">
+                            <img src="./pages/resources/images/map_card_night.webp" width="960" height="540" alt="" decoding="async">
+                            <span class="line-badge" data-map="night_beijing">夜班车</span>
+                        </span>
+                        <span class="map-card-body">
+                            <span class="map-card-name">北京市夜班车线路图</span>
+                            <span class="map-card-meta" hidden></span>
+                            <span class="map-card-teaser" hidden></span>
+                            <span class="map-card-action">查看线路图<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"
+                                    focusable="false"><path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                        </span>
                     </a>
                 </li>
-                <li class="wechat">
-                    <button type="button" class="link wechat-toggle" aria-expanded="false" aria-controls="wechat-qrcode">
-                        <span class="author">公众号</span>
-                        <span class="name">夜语莺声</span>
-                    </button>
-                    <img src="./pages/resources/images/qrcode.webp" class="qrcode" id="wechat-qrcode" alt="夜语莺声公众号二维码">
+                <li>
+                    <a class="map-card" data-map="brt_beijing" href="./pages/map_page.html?name=brt_beijing">
+                        <span class="map-card-media">
+                            <img src="./pages/resources/images/map_card_brt.webp" width="960" height="540" alt="" decoding="async">
+                            <span class="line-badge" data-map="brt_beijing">快速公交</span>
+                        </span>
+                        <span class="map-card-body">
+                            <span class="map-card-name">北京市快速公交线路图</span>
+                            <span class="map-card-meta" hidden></span>
+                            <span class="map-card-teaser" hidden></span>
+                            <span class="map-card-action">查看线路图<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"
+                                    focusable="false"><path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                        </span>
+                    </a>
                 </li>
             </ul>
         </section>
+
+        <!-- 由 home.js 用三张图的版本信息填入；一条更新说明都拿不到时整块保持隐藏 -->
+        <section class="container section" id="recent" aria-labelledby="recent-title" hidden>
+            <h2 class="section-title" id="recent-title">最近更新</h2>
+            <p class="section-note">三张图的更新记录，点选一条可查看对应版本</p>
+            <ol class="feed" id="recent-list"></ol>
+        </section>
+    </main>
+
+    <footer class="site-footer" id="contact">
+        <div class="container footer-grid">
+            <section class="footer-section" aria-labelledby="project-title">
+                <h2 class="footer-title" id="project-title">项目地址</h2>
+                <p class="link-line">
+                    <a href="https://github.com/yyyeying/NightingaleTransitMap" class="link">GitHub</a>
+                    <a href="https://gitee.com/yyyeying/nightingale-transit-map" class="link">Gitee</a>
+                </p>
+            </section>
+            <!-- 以下联系作者区块与 map_page.html 中的同名区块内容相同，修改时请同步两处 -->
+            <section class="footer-section contact" aria-labelledby="contact-title">
+                <h2 class="footer-title" id="contact-title">联系作者</h2>
+                <ul class="link-list" role="list">
+                    <li>
+                        <a href="https://weibo.com/yyyeying/profile" class="link">
+                            <span class="author">微博</span>
+                            <span class="name">夜莺夜影XWB</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://space.bilibili.com/5379445" class="link">
+                            <span class="author">B站</span>
+                            <span class="name">夜莺夜影</span>
+                        </a>
+                    </li>
+                    <li class="wechat">
+                        <button type="button" class="link wechat-toggle" aria-expanded="false" aria-controls="wechat-qrcode">
+                            <span class="author">公众号</span>
+                            <span class="name">夜语莺声</span>
+                        </button>
+                        <img src="./pages/resources/images/qrcode.webp" class="qrcode" id="wechat-qrcode" alt="夜语莺声公众号二维码">
+                    </li>
+                </ul>
+            </section>
+        </div>
+        <div class="container footer-bottom">
+            <!-- 访问量：数值到达后才显示（见 home.js），避免服务不可用时出现空壳 -->
+            <p class="visitor-count" id="visitor-count" hidden>
+                <span id="busuanzi_container_site_pv">访问量 <span id="busuanzi_value_site_pv"></span> 次</span>
+                <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+            </p>
+            <p class="colophon">线路图由夜莺绘制，受著作权法保护。</p>
+        </div>
     </footer>
 </body>
 

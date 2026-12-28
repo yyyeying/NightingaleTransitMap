@@ -1,15 +1,5 @@
-const getParams = () => {
-    const params = {}
-    const paramsList = location.search.substring(1).split('&');
-    paramsList.forEach(param => {
-        const paramPairs = param.split('=');
-        if (paramPairs.length === 2) {
-            params[paramPairs[0]] = decodeURIComponent(paramPairs[1]);
-        } else {
-            console.error(`Invalid URL parameter format: ${param}`);
-        }
-    })
-    return params;
-}
+// 读取网址里的查询参数，返回 { 参数名: 值 }。
+// 用 URLSearchParams：它会按标准解码，遇到写坏的 % 转义不会抛异常（原来的手写解析会）。
+const getParams = () => Object.fromEntries(new URLSearchParams(location.search));
 
-export { getParams }
+export { getParams };

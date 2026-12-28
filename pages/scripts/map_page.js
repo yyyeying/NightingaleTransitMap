@@ -1,116 +1,218 @@
-import { getMapInfo, showMapError } from "./get_latest_map.js"
+// 线路图页的主控脚本。
+// 网址：map_page.html?name=<key>            查看某张图的最新版本
+//       map_page.html?name=<key>&ver=YYYYMMDD  查看某个历史版本（以目录日期为键：不同日期的版本号可能相同）
+//       #view=x,y,width                       视口中心对准图上的哪一点、图在屏幕上的宽度，用来分享当前视角
+import { getJson } from "./get_json.js"
 import { getParams } from "./get_params.js"
-import { rootUrl, mapDirs, mapNames } from "./config.js"
-import "./contact.js"
+import { rootUrl, mapDirs, mapNames, mapLabels } from "./config.js"
+import { el, formatDate, formatShortDate, formatBytes, normalizeVersion, debounce } from "./format.js"
+import { setInfo } from "./set_info.js"
+import { loadMapImage, showMapError } from "./map_image.js"
+import { createViewer } from "./viewer.js"
+import "./site.js"
 
-const key = getParams().name;
-const mapNameElement = document.getElementById("map-name");
-const container = document.getElementById("map-container");
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const $ = (id) => document.getElementById(id);
+const params = getParams();
+const key = params.name;
 
-// 地址里的 name 没有登记：说明情况并列出可用的线路图，而不是停在加载动画上
-const showUnknownMap = () => {
-    mapNameElement.textContent = "没有找到这张线路图";
-    document.title = "没有找到这张线路图 - 夜莺自制的线路图";
+// 读网址里的 #view=x,y,width：视口中心对准图上的哪一点（0–1），以及图在屏幕上的宽度（像素）。格式不对就当作没有
+const parseView = (hash) => {
+    const match = /^#view=([\d.]+),([\d.]+),([\d.]+)$/.exec(hash);
+    if (!match) {
+        return null;
+    }
+    const view = { x: Number(match[1]), y: Number(match[2]), width: Number(match[3]) };
+    return Number.isFinite(view.x) && Number.isFinite(view.y) && view.width > 0 ? view : null;
+};
 
-    // 没有版本和操作提示可说，整块收起（缩放控件和工具栏由 showMapError 处理）
-    for (const id of ["map-meta", "map-hint", "comment-title"]) {
-        document.getElementById(id).hidden = true;
+// ---------- 轻提示：只用于“链接已复制”这类非关键的确认，几秒后自动消失；错误一律常驻显示 ----------
+
+let toastTimer = 0;
+const toast = (message) => {
+    const node = $("toast");
+    node.textContent = message;
+    node.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.classList.remove("is-visible"), 3500);
+};
+
+const copyText = async (text) => {
+    if (navigator.clipboard && window.isSecureContext) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch (error) {
+            // 权限被拒等情况走下面的兜底
+        }
+    }
+    const field = el("input", { type: "text", class: "sr-only", value: text, readonly: true, "aria-hidden": "true" });
+    document.body.appendChild(field);
+    field.select();
+    const copied = document.execCommand("copy");
+    field.remove();
+    return copied;
+};
+
+// ---------- 页面 ----------
+
+const renderTimeline = (versions, currentDir) => {
+    const list = $("timeline");
+    const latestDir = versions[versions.length - 1].dir;
+    list.replaceChildren(...versions.map((entry) => {
+        const isCurrent = entry.dir === currentDir;
+        const label = [formatDate(entry.time), entry.version && `版本 ${entry.version}`, entry.comment[0]]
+            .filter(Boolean).join("，").replace(/。$/, "");
+        return el("li", {}, [el("a", {
+            class: "station",
+            href: `./map_page.html?name=${key}${entry.dir === latestDir ? "" : `&ver=${entry.dir}`}`,
+            "aria-current": isCurrent ? "true" : null
+        },
+        [
+            el("span", { class: "station-dot", "aria-hidden": "true" }),
+            el("span", { class: "station-date", text: formatShortDate(entry.time) }),
+            entry.version ? el("span", { class: "station-version", text: entry.version }) : null,
+            entry.dir === latestDir ? el("span", { class: "station-tag", text: "最新" }) : null,
+            el("span", { class: "sr-only", text: `${label}。${isCurrent ? "当前查看的版本。" : ""}` })
+        ])]);
+    }));
+    // 把当前查看的那一站滚到视野中间
+    const current = list.querySelector('[aria-current="true"]');
+    const scroller = $("timeline-scroller");
+    if (current) {
+        scroller.scrollLeft = current.offsetLeft - (scroller.clientWidth - current.offsetWidth) / 2;
+    }
+};
+
+const start = async () => {
+    const mapDir = mapDirs[key];
+    const mapName = mapNames[key];
+    $("map-name").textContent = mapName;
+    $("map-badge").textContent = mapLabels[key];
+    document.title = `${mapName} - 夜莺自制的线路图`;
+    for (const tab of document.querySelectorAll(".map-tabs a")) {
+        if (tab.dataset.map === key) {
+            tab.setAttribute("aria-current", "page");
+        }
     }
 
-    const links = Object.entries(mapNames).map(([mapKey, label]) => [`./map_page.html?name=${mapKey}`, label]);
-    showMapError("这个地址没有指定有效的线路图，可以从下面选择一张：", links);
-}
-
-// 地图的缩放与平移：鼠标拖拽和双指由 Panzoom 负责，这里补上按钮和键盘两种操作方式
-const initZoom = (mapImg) => {
-    // 仓库内置的是 @panzoom/panzoom（timmywil），它导出的全局名是 Panzoom，不是小写的 panzoom
-    if (typeof window.Panzoom !== "function") {
-        console.error("Panzoom is not loaded; zoom and pan are unavailable.");
+    // 全部版本一次取回：最新版本、当前查看的版本、版本时间线都从这份列表里来
+    let versions = [];
+    try {
+        versions = (await getJson(`${rootUrl}/${mapDir}/info.json`)).map(normalizeVersion);
+    } catch (error) {
+        // 整份列表拿不到时，至少试试只拿最新版本，保证线路图本身还能看
+        try {
+            versions = [normalizeVersion(await getJson(`${rootUrl}/${mapDir}/latest.json`))];
+        } catch (secondError) {
+            versions = [];
+        }
+    }
+    const latest = versions[versions.length - 1];
+    if (!latest) {
+        // 没有版本信息：收起依赖它的区块，只留说明和重新加载的去处
+        for (const id of ["map-meta", "version-history", "comment-title", "download-button"]) {
+            $(id).hidden = true;
+        }
+        showMapError("线路图信息加载失败。请稍后重试。", [{ href: location.href, label: "重新加载" }]);
         return;
     }
 
-    // 系统开了“减少动态效果”时缩放不做过渡；每次操作时才读取，中途切换系统设置也能生效
-    const motion = { get animate() { return !reduceMotion.matches; } };
-    const pz = window.Panzoom(mapImg, {
-        maxScale: 5,
-        minScale: 1,
-        startScale: 1,
-        contain: "outside",
-        cursor: "grab"
-    });
+    // 地址里指定了版本就显示那一版，找不到时退回最新版本并说明
+    const requested = params.ver;
+    const selected = versions.find((entry) => entry.dir === requested) || latest;
+    const isLatest = selected === latest;
+    setInfo(selected);
 
-    // Panzoom 每次缩放、平移前都会实测图片当前渲染出来的尺寸，据此限制比例和平移范围。
-    // 按钮缩放带 200ms 过渡，过渡没走完时实测到的是半路的尺寸，紧接着的下一次操作就会被算错
-    // （比如放大后马上点缩小会没反应）。所以每次操作前先把过渡停掉：过渡被取消时元素会直接落到终点，
-    // 实测到的就是上一次操作后的真实尺寸。
-    const settle = () => pz.setStyle("transition", "none");
-    const act = (operation) => (...args) => {
-        settle();
-        operation(...args);
+    const status = $("map-status");
+    status.textContent = isLatest ? "最新版本" : "历史版本";
+    status.dataset.kind = isLatest ? "latest" : "history";
+    status.hidden = false;
+    if (requested && selected.dir !== requested) {
+        $("version-notice").textContent = `找不到 ${requested} 这个版本，已显示最新版本。`;
+        $("version-notice").hidden = false;
+    }
+    if (!isLatest) {
+        $("history-banner-text").textContent = `您正在查看 ${formatDate(selected.time)}的历史版本。`;
+        $("back-to-latest").href = `./map_page.html?name=${key}`;
+        $("history-banner").hidden = false;
     }
 
-    // 这个库只自带指针拖动，滚轮缩放需要绑定到容器上
-    container.addEventListener("wheel", act((event) => pz.zoomWithWheel(event)), { passive: false });
-    container.addEventListener("pointerdown", settle);
+    const download = $("download-button");
+    download.href = `${rootUrl}/${mapDir}/${selected.dir}/${mapDir}.jpg`;
+    download.setAttribute("download", `${mapName}${selected.version ? `-${selected.version}` : ""}.jpg`);
+    $("download-size").textContent = selected.jpgBytes ? `JPG · ${formatBytes(selected.jpgBytes)}` : "JPG";
 
-    const zoomInBtn = document.getElementById("zoom-in");
-    const zoomOutBtn = document.getElementById("zoom-out");
-    const zoomResetBtn = document.getElementById("zoom-reset");
-    const zoomLevel = document.getElementById("zoom-level");
-    const maxScale = pz.getOptions().maxScale;
-    const minScale = pz.getOptions().minScale;
+    renderTimeline(versions, selected.dir);
 
-    // 把当前比例同步到读数和按钮的可用状态
-    const syncControls = () => {
-        const scale = pz.getScale();
-        zoomLevel.textContent = `${Math.round(scale * 100)}%`;
-        zoomInBtn.disabled = scale >= maxScale - 0.01;
-        zoomOutBtn.disabled = scale <= minScale + 0.01;
-        zoomResetBtn.disabled = scale <= 1.01;
-    }
-    mapImg.addEventListener("panzoomchange", syncControls);
-    syncControls();
+    const image = $("map-img");
+    image.alt = [mapName, selected.version && `版本 ${selected.version}`, `更新至 ${formatDate(selected.time)}`]
+        .filter(Boolean).join("，") + "。可缩放查看细节";
+    $("viewer-title").textContent = `${mapName} · ${selected.version || selected.dir}`;
 
-    const zoomIn = act(() => pz.zoomIn(undefined, motion));
-    const zoomOut = act(() => pz.zoomOut(undefined, motion));
-    const zoomReset = act(() => pz.reset(motion));
-    zoomInBtn.addEventListener("click", zoomIn);
-    zoomOutBtn.addEventListener("click", zoomOut);
-    zoomResetBtn.addEventListener("click", zoomReset);
+    // 展示图是缩小过的：电脑上放大后可以补加载原始分辨率的图（见 viewer.js）。展示图就是原图本身时没什么可补的
+    const folder = `${rootUrl}/${mapDir}/${selected.dir}`;
+    upgrade = selected.display && selected.width > selected.display.width
+        ? { image: $("map-img-full"), src: `${folder}/${mapDir}.webp`, nativeWidth: selected.display.width }
+        : null;
 
-    // 键盘：方向键按“移动视野”的方向平移（上 = 看到更上方），+ / - 缩放，0 复位
-    const PAN_DISTANCE = 80;
-    const panBy = act((dx, dy) => {
-        // 平移量按图片自身的坐标系计算，换算成屏幕上的 80px
-        const step = PAN_DISTANCE / pz.getScale();
-        pz.pan(dx * step, dy * step, { ...motion, relative: true });
-    })
-    const keyActions = {
-        "+": zoomIn,
-        "=": zoomIn,
-        "-": zoomOut,
-        "_": zoomOut,
-        "0": zoomReset,
-        ArrowUp: () => panBy(0, 1),
-        ArrowDown: () => panBy(0, -1),
-        ArrowLeft: () => panBy(1, 0),
-        ArrowRight: () => panBy(-1, 0)
-    }
-    container.addEventListener("keydown", (event) => {
-        const action = keyActions[event.key];
-        if (!action || event.altKey || event.ctrlKey || event.metaKey) {
-            return;
+    loadMapImage({ mapDir, entry: selected }, ({ reduced, reason }) => {
+        $("viewer").classList.add("is-ready");
+        $("viewer-controls").hidden = false;
+        $("viewer-hint").hidden = false;
+        // 退而显示缩略图时说明原因:是设备内存不够(HTML 里写好的默认文案),还是清晰的那张没下载下来
+        const notice = $("viewer-reduced");
+        if (reduced && reason === "load") {
+            notice.textContent = "清晰的线路图没能加载下来，先显示缩小版，放大后会比较模糊。刷新页面可以再试一次。";
         }
-        event.preventDefault();
-        action();
+        notice.hidden = !reduced;
+        viewer.mount(parseView(location.hash));
     });
-}
+};
 
-if (mapDirs[key] && mapNames[key]) {
-    mapNameElement.textContent = mapNames[key];
-    document.title = `${mapNames[key]} - 夜莺自制的线路图`;
-    getMapInfo(rootUrl, key, initZoom);
+const showUnknownMap = () => {
+    $("map-name").textContent = "没有找到这张线路图";
+    document.title = "没有找到这张线路图 - 夜莺自制的线路图";
+    for (const id of ["map-meta", "version-history", "viewer-hint", "comment-title", "comment", "download-button"]) {
+        $(id).hidden = true;
+    }
+    showMapError("这个地址没有指定有效的线路图，可以从下面选择一张：",
+        Object.entries(mapNames).map(([mapKey, label]) => ({ href: `./map_page.html?name=${mapKey}`, label })));
+};
+
+// 视角变化后写回网址（只替换当前这条历史记录，不会让“后退”一步一格）。回到“适应宽度”时把视角从网址里去掉。
+const writeHash = debounce((view) => {
+    const hash = view.zoomed ? `#view=${view.x.toFixed(4)},${view.y.toFixed(4)},${Math.round(view.width)}` : "";
+    if (location.hash !== hash) {
+        history.replaceState(null, "", `${location.pathname}${location.search}${hash}`);
+    }
+}, 300);
+
+// 当前版本可以补加载的原始大图（见 viewer.js 的 maybeUpgrade）。start() 在选定版本之后才设置，查看器在需要时来取
+let upgrade = null;
+
+const viewer = createViewer({
+    viewer: $("viewer"),
+    frame: $("viewer-frame"),
+    surface: $("viewer-surface"),
+    coarsePointer: window.matchMedia("(pointer: coarse)"),
+    // 只要有触摸屏（哪怕同时接着鼠标）就按移动设备对待，不加载原始大图
+    anyCoarse: window.matchMedia("(any-pointer: coarse)"),
+    reduceMotion: window.matchMedia("(prefers-reduced-motion: reduce)"),
+    onViewChange: writeHash,
+    onAnnounce: (text) => {
+        $("viewer-status").textContent = text;
+    },
+    getUpgrade: () => upgrade
+});
+
+$("copy-link").addEventListener("click", async () => {
+    // 地址栏里的网址已经带着当前版本和视角
+    const copied = await copyText(location.href);
+    toast(copied ? "链接已复制" : "复制失败，请从地址栏复制链接");
+});
+
+if (Object.prototype.hasOwnProperty.call(mapDirs, key)) {
+    start();
 } else {
     console.error(`Map '${key}' is not registered in config.js.`);
     showUnknownMap();

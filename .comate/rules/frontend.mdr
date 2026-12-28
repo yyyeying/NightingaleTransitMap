@@ -1,5 +1,5 @@
 ---
-description: 前端(HTML/CSS/原生 JS)开发约定:架构、数据获取、XSS 防护、响应式、通用查看页模式
+description: 前端(HTML/CSS/原生 JS)开发约定:架构、数据获取、XSS 防护、图片分档与加载、查看器(Panzoom)、样式与可访问性
 globs: pages/**, index.html
 alwaysApply: false
 ---
@@ -9,22 +9,32 @@ alwaysApply: false
 ## 架构
 
 - 原生 ES 模块,无框架、无打包步骤。
-- 所有地图共用 `pages/map_page.html?name=<key>`,地图通过 `pages/scripts/config.js` 的 `mapDirs` / `mapNames` 注册。不要为单张地图新建独立 HTML 页(legacy 独立页已删除)。
-- Panzoom 已本地化到 `pages/scripts/vendor/panzoom.min.js`,用 `<script defer>` 加载。勿改回 unpkg CDN。
+- 所有地图共用 `pages/map_page.html?name=<key>`(可带 `&ver=<YYYYMMDD>` 查看历史版本),地图通过 `pages/scripts/config.js` 的 `mapDirs` / `mapNames` / `mapLabels` 注册。不要为单张地图新建独立 HTML 页。
+- Panzoom 已本地化到 `pages/scripts/vendor/panzoom.min.js`(全局名是 `Panzoom`,不是小写),用 `<script defer>` 加载。勿改回 unpkg CDN。
 
 ## 数据获取与安全
 
 - 用 `fetch`(见 `get_json.js`),不要回退到 XMLHttpRequest。
-- 来自 JSON 等外部数据的内容,必须用 `textContent` 或 DOM API(`createElement` / `replaceChildren`)写入,**禁止** `innerHTML` 拼接(防 XSS)。参考 `set_info.js`。
+- 来自 JSON 等外部数据的内容,必须用 `textContent` 或 DOM API 写入(建节点用 `format.js` 的 `el()`),**禁止** `innerHTML` 拼接(防 XSS)。
+- 线路图页只请求 `maps/<MapName>/info.json`(全部版本,含版本号、更新说明、尺寸、字节数);主页每张图请求的是同一份文件。
 
-## 加载与图片
+## 图片分档与加载
 
-- 加载动画/文案只能在图片 `onload` 后隐藏(见 `get_latest_map.js`),不要在设置 `src` 时就隐藏。
-- 图片加载失败(`onerror`)时显示兜底下载链接。
-- 地图容器高度由图片自然宽高比撑开,不要写死 `height` 或用 JS 计算容器高度。
+- 页面默认显示屏幕展示图(`display`,缩小版,解码后约 96 MB);画不出来时退到缩略图(`preview`,约 16 MB)并显示 `#viewer-reduced` 说明;数据里还没有展示图的旧版本退回原始分辨率的 `.webp`。原始分辨率的图有上亿像素,手机浏览器画不出来时只会留下一片空白、放大时整页白屏,所以它不在这里加载。
+- 加载动画只能在图片**真的能画出来**之后隐藏(`map_image.js` 的 `canPaint`),不能在设置 `src` 时或 `load` 事件一响就隐藏:`load` 只表示数据到齐,解码失败是静默的。`canPaint` 先等 `decode()`(有上限,后台标签页里它会被挂起),再把图画进一个小画布读回来实测。
+- 图片或信息加载失败时用 `showMapError` 给出常驻说明和去处(“重新加载”),不要用会自动消失的提示条。
+- 查看器的占位按所选版本的宽高比预留(`--map-ratio`),不要写死高度或用 JS 计算容器高度。
 
-## 样式
+## 查看器(viewer.js)
 
-- 复用 `:root` 中的 CSS 自定义属性。
-- 响应式字号用 `clamp()`,小屏适配在 `@media (max-width:600px)` 内调整。
-- `index.html` 与 `map_page.html` 的"联系作者"区块内容相同,修改需同步两处。
+- 桌面内嵌可拖拽;普通滚轮留给页面滚动,缩放走 Ctrl / 触控板双指、双击、按钮和键盘。触屏设备内嵌不绑定 Panzoom(不拦截页面滚动),点按图片进入全屏。
+- 任何缩放、平移的入口都要经过 `act()`(先 `settle` 再操作)。Panzoom 的父元素 `.viewer-frame` 不能有内边距。
+- 分享视角写在网址的 `#view=x,y,width` 里,用 `replaceState` 更新;套用时要等查看器有了真实尺寸,并在下一帧核对。
+- 图分两层,都在 `#viewer-surface` 里由 Panzoom 一起变换:底下是展示图,上面是原始分辨率的大图(`#map-img-full`,解码完成前 `hidden`)。大图只给没有触摸屏的电脑在“图在屏幕上的设备像素宽度超过展示图自身宽度”时加载一次;触屏设备永远不加载。不要用切换 `img.src` 的方式换清晰度(换的那一瞬间图片没有固有尺寸,高度会塌掉)。
+
+## 样式与可访问性
+
+- 复用 `:root` 中的 CSS 自定义属性;响应式字号用 `clamp()`,小屏适配写在 `@media (max-width: 600px)` 内。
+- 每张图的强调色由 `:root[data-map]` 和 `.line-badge[data-map]` 决定。
+- 所有操作键盘可达、焦点可见;正文对比度 ≥ 4.5:1;遵守 `prefers-reduced-motion`;触屏下可点区域 ≥ 44px。
+- `index.html` 与 `map_page.html` 的页脚(项目地址、联系作者)内容相同,修改需同步两处。

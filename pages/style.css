@@ -1,36 +1,65 @@
 /*
  * 夜莺自制的线路图 — 全站样式
- * 约定（见 AGENTS.md）：原生 CSS，无构建步骤；颜色 / 间距 / 字号优先复用 :root 里的自定义属性；
+ * 约定（见 AGENTS.md）：原生 CSS，无构建步骤；颜色 / 间距 / 字号用 :root 里的自定义属性；
  * 流式字号用 clamp()；小屏适配写在文件末尾的 @media (max-width: 600px) 内。
+ *
+ * 视觉方向：极简 / 瑞士风——网格、清晰的字级层级、几乎不用圆角，不用阴影和渐变。
+ * 颜色只来自作品本身（线路图）和每张图的一个强调色；页面框架保持安静。
  */
 
+/* ========== 1. 设计变量 ========== */
+
 :root {
-    /* ---------- 颜色 ---------- */
-    /* 文字色都按 WCAG AA 选过：正文对 --background-color 的对比度 ≥ 4.5:1，大字与界面元素 ≥ 3:1 */
-    --background-color: #F8F8F8;
-    --surface-color: #FFFFFF;
-    --title-color: #000000;
-    --title-color-alt: #6B6B6B;
-    --text-color: #1A1A1A;
-    --text-secondary-color: #6B6B6B;
-    --menu-color: #04382F;
-    --link-color: #1B356D;
-    --focus-color: #1B356D;
-    --border-color: #D0D0D0;
-    --sk-color: #04382F;
+    color-scheme: light;
 
-    /* ---------- 排版 ---------- */
+    /* 三张图各自的强调色。白字压在上面、它压在白底上，对比度都 ≥ 4.5:1 */
+    --map-rail: #0B5F52;
+    --map-night: #3B3FA0;
+    --map-brt: #9A4A08;
+    --map-rail-soft: #E2EFEB;
+    --map-night-soft: #E7E8F7;
+    --map-brt-soft: #F8EADC;
+
+    /* 当前这张图的强调色：线路图页在首帧之前按地址设好 data-map（见 map_page.html），主页用默认值 */
+    --accent: var(--map-rail);
+    --accent-soft: var(--map-rail-soft);
+
+    --bg: #F4F5F7;
+    --surface: #FFFFFF;
+    --surface-hover: #ECEEF2;
+    --surface-active: #E1E4E9;
+    --ink: #14171A;
+    --ink-secondary: #565E68;
+    --line: #D9DDE3;
+    --line-strong: #8B949E;
+    --on-accent: #FFFFFF;
+    --focus: #14171A;
+
+    /* 全屏查看器：深色底衬托白底的线路图 */
+    --overlay: #14171A;
+    --overlay-surface: #262A2F;
+    --overlay-surface-hover: #34393F;
+    --overlay-line: #52585F;
+    --overlay-ink: #F4F5F7;
+
+    /* “历史版本”提示用的琥珀色 */
+    --history: #6B4A00;
+    --history-soft: #FBEFCF;
+
     --font-sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --text-size: 18px;
-    --text-lg-size: 24px;
-    --little-title-size: 28px;
-    --menu-size: clamp(20px, 5vw, 36px);
-    --title-size: clamp(32px, 8vw, 60px);
-    --map-entrance-size: clamp(24px, 6vw, 48px);
-    --loading-text-size: clamp(16px, 3vw, 24px);
 
-    /* ---------- 间距与形状 ---------- */
-    --gutter: clamp(16px, 4vw, 40px);
+    --text-xs: 0.8125rem;
+    --text-sm: 0.9375rem;
+    --text-base: 1.0625rem;
+    --text-lg: 1.25rem;
+    --text-xl: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+    --text-2xl: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+    --text-hero: clamp(2.75rem, 1.5rem + 6vw, 6rem);
+
+    --gutter: clamp(16px, 3.5vw, 40px);
+    --page-width: 78rem;
+    --text-width: 42rem;
+
     --space-1: 4px;
     --space-2: 8px;
     --space-3: 12px;
@@ -38,17 +67,29 @@
     --space-5: 24px;
     --space-6: 32px;
     --space-7: 48px;
-    --content-width: 46rem;
-    --radius-sm: 6px;
-    --radius-md: 10px;
-    --radius-lg: 16px;
-    --sk-size: 40px;
+    --space-8: 72px;
 
-    /* ---------- 动效 ---------- */
+    --radius: 4px;
+    --radius-pill: 999px;
+    --control-size: 44px;
+    --topbar-height: 56px;
+
     --motion-fast: 150ms;
     --motion-base: 200ms;
     --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }
+
+:root[data-map="night_beijing"] {
+    --accent: var(--map-night);
+    --accent-soft: var(--map-night-soft);
+}
+
+:root[data-map="brt_beijing"] {
+    --accent: var(--map-brt);
+    --accent-soft: var(--map-brt-soft);
+}
+
+/* ========== 2. 基础 ========== */
 
 *,
 *::before,
@@ -63,61 +104,70 @@
 html {
     text-size-adjust: 100%;
     -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--topbar-height) + var(--space-3));
+}
+
+/* 全屏查看器用覆盖层兜底时，锁住页面滚动 */
+html.has-overlay {
+    overflow: hidden;
 }
 
 body {
     margin: 0;
-    background-color: var(--background-color);
-    color: var(--text-color);
+    background-color: var(--bg);
+    color: var(--ink);
     font-family: var(--font-sans);
-    font-size: var(--text-size);
+    font-size: var(--text-base);
     line-height: 1.6;
     overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
 }
 
-.container {
-    padding-inline: var(--gutter);
+img {
+    max-width: 100%;
 }
 
-/* ---------- 通用 ---------- */
-
+/* 链接默认沿用周围的文字颜色；需要强调的链接（如 .link）自己指定颜色 */
 a {
-    color: var(--link-color);
-    text-decoration: none;
-}
-
-a:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 0.08em;
-    text-underline-offset: 0.2em;
-}
-
-a:focus-visible,
-button:focus-visible,
-[tabindex]:focus-visible {
-    outline: 3px solid var(--focus-color);
-    outline-offset: 3px;
+    color: inherit;
 }
 
 h1,
 h2,
-h3,
-p,
-ul,
-ol,
-dl,
-dd {
-    margin: 0;
+p {
+    overflow-wrap: break-word;
 }
 
-ul,
-ol {
-    padding: 0;
-    list-style: none;
+button {
+    font: inherit;
+    color: inherit;
 }
 
-/* 只供读屏软件阅读的文字 */
+:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+::selection {
+    background-color: var(--accent);
+    color: var(--on-accent);
+}
+
+.icon {
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+}
+
+.container {
+    width: 100%;
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+}
+
+/* 只给读屏软件读的文字 */
 .sr-only {
     position: absolute;
     width: 1px;
@@ -125,431 +175,702 @@ ol {
     margin: -1px;
     padding: 0;
     overflow: hidden;
-    clip: rect(0 0 0 0);
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
 }
 
-/* ---------- 页头（两个页面共用） ---------- */
-
-.title-img {
-    display: block;
-    width: 100%;
-    height: auto;
+/* 键盘用户按 Tab 后第一站：跳过导航直达内容 */
+.skip-link {
+    position: absolute;
+    top: var(--space-4);
+    left: var(--space-4);
+    z-index: 2000;
+    padding: var(--space-2) var(--space-4);
+    background-color: var(--ink);
+    color: var(--surface);
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: var(--radius);
+    transform: translateY(-200%);
 }
 
-.page-header {
-    padding-bottom: var(--space-5);
+.skip-link:focus {
+    transform: none;
 }
 
-.title,
-.title-alt {
-    display: block;
-    font-size: var(--title-size);
-    line-height: 1.15;
+/* 顶部线路色带：取自线路图里的线路配色 */
+.brand-stripe {
+    height: 6px;
+    background: url("./resources/images/title.webp") center / 100% 100% no-repeat;
 }
 
-.title {
-    font-weight: 700;
-    color: var(--title-color);
+/* ========== 3. 顶栏 ========== */
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--line);
 }
 
-.title-alt {
-    font-weight: 400;
-    color: var(--title-color-alt);
-}
-
-.tagline,
-.visitor-count {
-    margin-top: var(--space-3);
-    color: var(--text-secondary-color);
-}
-
-.visitor-count {
-    font-variant-numeric: tabular-nums;
-}
-
-/* ---------- 首页：线路图入口 ---------- */
-
-.map-entrance {
+.topbar-inner {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-    min-height: clamp(120px, 21vw, 240px);
-    margin: 0 var(--gutter) var(--space-4);
-    padding: var(--space-5);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    background-color: var(--surface-color);
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: center 40%;
-    color: var(--menu-color);
-    font-size: var(--map-entrance-size);
-    line-height: 1.25;
-    /* 白色描边保证文字在任何背景图上都能读 */
-    text-shadow: 0 0 6px #FFFFFF, 0 0 16px #FFFFFF;
-    transition: box-shadow var(--motion-base) var(--ease-out), border-color var(--motion-base) var(--ease-out);
+    gap: var(--space-4);
+    min-height: var(--topbar-height);
 }
 
-.map-entrance:hover,
-.map-entrance:focus-visible {
-    text-decoration: none;
-    border-color: var(--menu-color);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-}
-
-/* 默认显示淡化后的底图，悬停 / 键盘聚焦时换成完整底图 */
-.map-entrance.rail {
-    background-image: url(./resources/images/map_entrance_background_rail_alt.webp);
-}
-
-.map-entrance.night {
-    background-image: url(./resources/images/map_entrance_background_night_alt.webp);
-}
-
-.map-entrance.brt {
-    background-image: url(./resources/images/map_entrance_background_brt_alt.webp);
-}
-
-.map-entrance.rail:hover,
-.map-entrance.rail:focus-visible {
-    background-image: url(./resources/images/map_entrance_background_rail.webp);
-}
-
-.map-entrance.night:hover,
-.map-entrance.night:focus-visible {
-    background-image: url(./resources/images/map_entrance_background_night.webp);
-}
-
-.map-entrance.brt:hover,
-.map-entrance.brt:focus-visible {
-    background-image: url(./resources/images/map_entrance_background_brt.webp);
-}
-
-.map-entrance-hint {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-size: var(--text-size);
-    font-weight: 400;
-}
-
-.map-entrance-hint svg {
-    flex: none;
-    width: 1.25em;
-    height: 1.25em;
-    transition: transform var(--motion-base) var(--ease-out);
-}
-
-/* 悬停反馈只移动箭头，不改变文字字重，避免抖动 */
-.map-entrance:hover .map-entrance-hint svg,
-.map-entrance:focus-visible .map-entrance-hint svg {
-    transform: translateX(4px);
-}
-
-/* ---------- 信息区块与页脚（两个页面共用） ---------- */
-
-.info-section {
-    max-width: var(--content-width);
-    margin-top: var(--space-7);
-}
-
-.little-title {
-    margin-bottom: var(--space-3);
-    font-size: var(--little-title-size);
+.wordmark {
+    padding-block: var(--space-2);
     font-weight: 700;
-    line-height: 1.3;
-    color: var(--text-secondary-color);
+    text-decoration: none;
+    white-space: nowrap;
 }
 
-.info-list {
-    display: grid;
-    gap: var(--space-2);
-}
-
-.info-list ul {
-    margin: var(--space-2) 0 0 1.5em;
-}
-
-.text {
-    color: var(--text-secondary-color);
-}
-
-.link-line {
+.topbar-nav {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
-}
-
-.link-list {
-    display: grid;
     gap: var(--space-1);
 }
 
-.link {
-    font-size: var(--text-lg-size);
-}
-
-.link .author {
-    color: var(--text-secondary-color);
-}
-
-.link .name {
-    color: var(--title-color);
-}
-
-/* 公众号：鼠标悬停显示二维码；触屏和键盘用户用按钮开合（见 contact.js） */
-.wechat-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3em;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--link-color);
-    font: inherit;
-    cursor: pointer;
-    text-align: left;
-}
-
-.qrcode {
-    display: none;
-    width: 258px;
-    height: 258px;
-    margin-top: var(--space-2);
-    border-radius: var(--radius-sm);
-}
-
-@media (hover: hover) {
-
-    .wechat:hover .qrcode {
-        display: block;
-    }
-}
-
-.wechat.is-open .qrcode {
-    display: block;
-}
-
-/* ---------- 地图页 ---------- */
-
-.page-nav {
-    padding-block: var(--space-2) var(--space-4);
-}
-
+.topbar-nav a,
 .back-link {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    min-height: 44px;
-    padding: 0 var(--space-4);
-    border: 1px solid var(--border-color);
-    border-radius: 999px;
-    background-color: var(--surface-color);
-    color: var(--menu-color);
-    font-size: var(--text-size);
-    transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
-}
-
-.back-link svg {
-    flex: none;
-    width: 1.1em;
-    height: 1.1em;
-}
-
-.back-link:hover {
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius);
+    color: var(--ink-secondary);
+    font-size: var(--text-base);
+    font-weight: 600;
     text-decoration: none;
-    border-color: var(--menu-color);
+    white-space: nowrap;
+    transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
-.meta-list {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--space-1) var(--space-4);
+.back-link {
+    gap: var(--space-2);
+    padding-left: var(--space-2);
+    margin-left: calc(var(--space-2) * -1);
 }
 
-.meta-list dt {
-    color: var(--text-secondary-color);
+.topbar-nav a:hover,
+.back-link:hover {
+    background-color: var(--surface-hover);
+    color: var(--ink);
 }
 
-.meta-list dd {
-    font-variant-numeric: tabular-nums;
+/* 三张图之间的切换：当前那张是实心药丸 */
+.map-tabs {
+    display: flex;
+    gap: var(--space-1);
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
-.hint {
-    max-width: var(--content-width);
-    margin-top: var(--space-4);
-    color: var(--text-secondary-color);
+.map-tabs::-webkit-scrollbar {
+    display: none;
 }
 
-kbd {
-    display: inline-block;
-    min-width: 1.7em;
-    padding: 0 0.35em;
-    border: 1px solid var(--border-color);
-    border-bottom-width: 2px;
-    border-radius: var(--radius-sm);
-    background-color: var(--surface-color);
-    font-family: inherit;
-    font-size: 0.85em;
-    line-height: 1.6;
-    text-align: center;
+.map-tabs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-pill);
+    color: var(--ink-secondary);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
-/* 触屏设备上没有键盘，不显示键盘操作提示 */
-@media (hover: none) {
+.map-tabs a:hover {
+    background-color: var(--surface-hover);
+    color: var(--ink);
+}
 
-    .kbd-hint {
-        display: none;
+.map-tabs a[aria-current="page"] {
+    background-color: var(--accent);
+    color: var(--on-accent);
+}
+
+/* ========== 4. 按钮、徽标、提示块 ========== */
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--control-size);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background-color: var(--surface);
+    color: var(--ink);
+    font-size: var(--text-base);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
+}
+
+.button:hover {
+    background-color: var(--surface-hover);
+    border-color: var(--ink);
+}
+
+.button:active {
+    background-color: var(--surface-active);
+}
+
+.button-accent {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+
+@supports (background: color-mix(in srgb, red, blue)) {
+    .button-accent:hover {
+        background-color: color-mix(in srgb, var(--accent) 84%, black);
+        border-color: color-mix(in srgb, var(--accent) 84%, black);
     }
 }
 
-.map-toolbar {
+.button-small {
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    font-size: var(--text-sm);
+}
+
+.button-hint {
+    font-size: var(--text-sm);
+    font-weight: 400;
+    opacity: 0.85;
+}
+
+.control-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.control-button:hover:not([disabled]) {
+    background-color: var(--surface-hover);
+}
+
+.control-button:active:not([disabled]) {
+    background-color: var(--surface-active);
+}
+
+.control-button[disabled] {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.control-button-wide {
+    min-width: 0;
+    padding: 0 var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* 线路徽标：像线路图里的线路标签 */
+.line-badge {
+    --badge: var(--accent);
+    --badge-soft: var(--accent-soft);
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 0 10px;
+    border-radius: var(--radius-pill);
+    background-color: var(--badge);
+    color: var(--on-accent);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.line-badge[data-map="rail_beijing"] {
+    --badge: var(--map-rail);
+    --badge-soft: var(--map-rail-soft);
+}
+
+.line-badge[data-map="night_beijing"] {
+    --badge: var(--map-night);
+    --badge-soft: var(--map-night-soft);
+}
+
+.line-badge[data-map="brt_beijing"] {
+    --badge: var(--map-brt);
+    --badge-soft: var(--map-brt-soft);
+}
+
+.status-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 0 10px;
+    border-radius: var(--radius-pill);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.status-chip[data-kind="history"] {
+    background-color: var(--history-soft);
+    color: var(--history);
+}
+
+.eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+/* 常驻的说明（不会自己消失） */
+.notice,
+.banner {
+    margin: var(--space-4) 0 0;
+    padding: var(--space-3) var(--space-4);
+    border-left: 3px solid var(--line-strong);
+    background-color: var(--surface);
+}
+
+.notice {
+    font-weight: 600;
+}
+
+.banner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    margin-top: var(--space-5);
+    border-left-color: var(--history);
+    background-color: var(--history-soft);
+    color: var(--history);
 }
 
-.map-controls {
+.banner p {
+    margin: 0;
+    font-weight: 600;
+}
+
+/* 轻提示：只用于“链接已复制”这类非关键的确认 */
+.toast {
+    position: fixed;
+    bottom: var(--space-6);
+    left: 50%;
+    z-index: 2000;
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    background-color: var(--ink);
+    color: var(--surface);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, var(--space-4));
+    transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out);
+}
+
+.toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* ========== 5. 主页 ========== */
+
+.hero {
+    padding-block: var(--space-8) var(--space-7);
+}
+
+.hero-title {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    flex-direction: column;
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-hero);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+}
+
+.hero-title-light {
+    color: var(--ink-secondary);
+    font-weight: 500;
+}
+
+.hero-text {
+    max-width: 34em;
+    margin: var(--space-5) 0 0;
+    color: var(--ink-secondary);
+    font-size: var(--text-lg);
+    line-height: 1.6;
+}
+
+.section {
+    padding-block: var(--space-6) var(--space-7);
+    border-top: 1px solid var(--line);
+}
+
+.section-title {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.section-note {
+    margin: var(--space-1) 0 0;
+    color: var(--ink-secondary);
+    font-size: var(--text-sm);
+}
+
+/* 入口卡片：整张卡片是链接 */
+.map-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.map-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: var(--surface);
+    color: inherit;
+    text-decoration: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    transition: border-color var(--motion-fast) var(--ease-out);
+}
+
+/* 每张卡片用它自己那张图的强调色（按钮文字、选中态） */
+.map-card[data-map="night_beijing"] {
+    --accent: var(--map-night);
+    --accent-soft: var(--map-night-soft);
+}
+
+.map-card[data-map="brt_beijing"] {
+    --accent: var(--map-brt);
+    --accent-soft: var(--map-brt-soft);
+}
+
+.map-card:hover {
+    border-color: var(--ink);
+}
+
+.map-card-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background-color: var(--bg);
+    border-bottom: 1px solid var(--line);
+    border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+}
+
+.map-card-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.map-card-media .line-badge {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+}
+
+.map-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     gap: var(--space-2);
+    padding: var(--space-5);
 }
 
-.map-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 var(--space-3);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background-color: var(--surface-color);
-    color: var(--text-color);
-    font: inherit;
-    font-size: var(--text-size);
-    cursor: pointer;
-    transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
+.map-card-name {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: 1.3;
 }
 
-.map-btn svg {
-    flex: none;
-    width: 1.1em;
-    height: 1.1em;
+.map-card-meta,
+.map-card-teaser {
+    color: var(--ink-secondary);
+    font-size: var(--text-sm);
 }
 
-.map-btn:hover {
-    border-color: var(--menu-color);
-    background-color: var(--background-color);
-}
-
-.map-btn:active {
-    background-color: #ECECEC;
-}
-
-.map-btn[disabled] {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-.map-btn[disabled]:hover {
-    border-color: var(--border-color);
-    background-color: var(--surface-color);
-}
-
-.zoom-level {
-    min-width: 4.5em;
-    text-align: center;
-    color: var(--text-secondary-color);
+.map-card-meta {
     font-variant-numeric: tabular-nums;
 }
 
-.map-original {
+.map-card-teaser {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.map-card-action {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    font-size: var(--text-size);
+    gap: var(--space-2);
+    margin-top: auto;
+    padding-top: var(--space-4);
+    color: var(--accent);
+    font-weight: 700;
 }
 
-/* 地图容器：图片显示后，高度由图片的自然宽高比撑开。
-   容器不能有内边距：Panzoom（contain: outside）按“图片盖满容器”计算最小比例，
-   而它只扣边框不扣内边距，留白会被当成需要放大的部分（20px 就会变成一加载就是 102%）。
-   图片上方的留白因此放在外边距里 */
-.map-container {
-    --map-ratio: auto;
-    position: relative;
-    margin-top: calc(var(--space-4) + 20px);
+.map-card-action .icon {
+    transition: transform var(--motion-base) var(--ease-out);
+}
+
+.map-card:hover .map-card-action,
+.map-card:focus-visible .map-card-action {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.map-card:hover .map-card-action .icon,
+.map-card:focus-visible .map-card-action .icon {
+    transform: translateX(4px);
+}
+
+/* 最近更新：三张图的更新记录合并成一张表 */
+.feed {
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+}
+
+.feed li {
+    border-bottom: 1px solid var(--line);
+}
+
+.feed-item {
+    display: grid;
+    grid-template-columns: 6.25rem 5.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 56px;
+    padding: var(--space-3) var(--space-2);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.feed-item:hover {
+    background-color: var(--surface);
+}
+
+.feed-item .line-badge {
+    background-color: var(--badge-soft);
+    color: var(--badge);
+}
+
+.feed-date,
+.feed-more {
+    color: var(--ink-secondary);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.feed-text {
     overflow: hidden;
-    border-radius: var(--radius-sm);
-    background-color: var(--surface-color);
-    cursor: grab;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.map-container:active {
-    cursor: grabbing;
+/* ========== 6. 线路图页：标题区 ========== */
+
+.map-head {
+    padding-block: var(--space-6) 0;
 }
 
-/* 图片加载完成前，按 config.js 里登记的成图比例预留同样大小的空间，避免加载后页面跳动；
-   加载完成或出错后由脚本移除这个状态类 */
-.map-container.is-loading {
+.map-title {
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-2xl);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+.map-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+}
+
+.meta-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+    margin: 0;
+}
+
+.meta-item dt {
+    color: var(--ink-secondary);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.meta-item dd {
+    margin: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.map-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+/* ========== 7. 线路图页：查看器 ========== */
+
+.viewer {
+    position: relative;
+    max-width: var(--page-width);
+    /* 控件条用负外边距叠在图片底部，这里补回它占掉的高度 */
+    margin: var(--space-5) auto 0;
+    padding: 0 var(--gutter) calc(var(--space-7) - 4px);
+}
+
+/* Panzoom 的父元素：不能有内边距（它的 contain 计算只扣边框） */
+.viewer-frame {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+/* 图片加载前，按 --map-ratio（map_image.js 按所选版本的成图尺寸写入）预留同样大小的空间 */
+.viewer-frame.is-loading {
     aspect-ratio: var(--map-ratio);
-}
-
-/* 出错时不再按成图比例撑高，只留一个放得下说明文字的框 */
-.map-container.has-error {
     min-height: 240px;
 }
 
-.map {
+.viewer-frame.has-error {
+    min-height: 240px;
+}
+
+/* Panzoom 作用在这一层：里面叠着“屏幕展示图”和（电脑上放大后才加载的）原始大图，两张图一起变换。
+   宽度撑满，高度由第一张图决定；两张图的宽高比相同 */
+.viewer-surface {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 100%;
+}
+
+.viewer-image {
     display: block;
     width: 100%;
     min-width: 100%;
     max-width: 100%;
     height: auto;
+    border-radius: calc(var(--radius) - 1px);
 }
 
-.loading-anim,
-.map-error {
+/* 原始大图：铺在展示图上面，位置和尺寸与它完全一致。解码完成前带着 hidden，不显示 */
+.viewer-image-full {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+}
+
+.viewer-frame.is-interactive .viewer-image {
+    cursor: grab;
+}
+
+.viewer-frame.is-interactive:active .viewer-image {
+    cursor: grabbing;
+}
+
+/* 触屏设备内嵌时 Panzoom 没有绑定：把它写在内联样式里的 touch-action: none 改回来，页面才能滚动 */
+.viewer-frame:not(.is-interactive),
+.viewer-frame:not(.is-interactive) .viewer-surface,
+.viewer-frame:not(.is-interactive) .viewer-image {
+    touch-action: auto !important;
+}
+
+.viewer-loading,
+.viewer-error {
     position: absolute;
     inset: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: var(--space-5);
+    gap: var(--space-4);
+    padding: var(--space-6);
     text-align: center;
+    background-color: var(--surface);
 }
 
-.loading-anim {
-    gap: var(--space-4);
+.viewer-error {
+    align-items: flex-start;
 }
 
 .loading-text {
-    font-size: var(--loading-text-size);
-    color: var(--text-secondary-color);
+    color: var(--ink-secondary);
+    font-size: var(--text-lg);
 }
 
 .sk-wave {
-    width: var(--sk-size);
-    height: var(--sk-size);
     display: flex;
     justify-content: space-between;
+    width: 40px;
+    height: 40px;
 }
 
 .sk-wave-rect {
-    background-color: var(--sk-color);
-    height: 100%;
     width: 15%;
+    height: 100%;
+    background-color: var(--accent);
     animation: sk-wave 1.2s infinite ease-in-out;
 }
 
@@ -562,7 +883,7 @@ kbd {
 }
 
 .sk-wave-rect:nth-child(3) {
-    animation-delay: -1.0s;
+    animation-delay: -1s;
 }
 
 .sk-wave-rect:nth-child(4) {
@@ -586,14 +907,594 @@ kbd {
     }
 }
 
-.map-error {
-    gap: var(--space-3);
-    color: var(--text-color);
+/* 触屏设备内嵌时的提示：点按进入全屏 */
+.viewer-tap-hint {
+    position: absolute;
+    bottom: var(--space-4);
+    left: 50%;
+    display: none;
+    margin: 0;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    background-color: rgba(20, 23, 26, 0.82);
+    color: #FFFFFF;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateX(-50%);
 }
 
-/* ---------- 减少动态效果 ---------- */
+/* 控件条：内嵌时吸附在视口底部，滚动长图时也够得着。窄屏放不下时“全屏查看”换到下一行，靠右对齐 */
+.viewer-controls {
+    position: sticky;
+    bottom: var(--space-4);
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: calc(-1 * (var(--control-size) + var(--space-6)));
+    pointer-events: none;
+}
+
+.viewer-controls>* {
+    pointer-events: auto;
+}
+
+#viewer-expand {
+    margin-left: auto;
+}
+
+.viewer-cluster {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    background-color: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+}
+
+.viewer-scale {
+    min-width: 4em;
+    color: var(--ink-secondary);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.viewer-hint {
+    margin: var(--space-5) 0 0;
+    color: var(--ink-secondary);
+    font-size: var(--text-sm);
+}
+
+kbd {
+    display: inline-block;
+    min-width: 1.6em;
+    margin-inline: 2px;
+    padding: 0 6px;
+    background-color: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 0.85em;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.hint-coarse {
+    display: none;
+}
+
+/* 全屏查看器。全屏 API 和固定定位的覆盖层兜底共用这一组样式（viewer.js 会加上 is-expanded） */
+.viewer.is-expanded {
+    --focus: #FFFFFF;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: clamp(8px, 1.5vh, 16px);
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    margin: 0;
+    padding: clamp(8px, 2vw, 24px);
+    background-color: var(--overlay);
+}
+
+.viewer-title {
+    display: none;
+    justify-self: start;
+    max-width: 100%;
+    margin: 0;
+    padding: 6px 12px;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background-color: var(--overlay-surface);
+    color: var(--overlay-ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.viewer.is-expanded .viewer-title {
+    display: block;
+}
+
+/* 整张图按比例适配屏幕：宽度取“可用宽度”和“可用高度 × 宽高比”里较小的那个。
+   --map-ratio-num 是宽高比的数值形式（map_image.js 写入），--map-ratio 是它的 CSS 比值形式 */
+.viewer.is-expanded .viewer-frame {
+    align-self: center;
+    justify-self: center;
+    width: min(100%, calc((100vh - 190px) * var(--map-ratio-num)));
+    width: min(100%, calc((100dvh - 190px) * var(--map-ratio-num)));
+    aspect-ratio: var(--map-ratio);
+    border-color: var(--overlay-line);
+}
+
+.viewer.is-expanded .viewer-controls {
+    position: static;
+    margin: 0;
+}
+
+.viewer.is-expanded .viewer-cluster {
+    background-color: var(--overlay-surface);
+    border-color: var(--overlay-line);
+    color: var(--overlay-ink);
+}
+
+.viewer.is-expanded .control-button {
+    min-width: 48px;
+    height: 48px;
+    color: var(--overlay-ink);
+}
+
+.viewer.is-expanded .control-button:hover:not([disabled]) {
+    background-color: var(--overlay-surface-hover);
+}
+
+.viewer.is-expanded .viewer-scale {
+    color: var(--overlay-ink);
+}
+
+.viewer.is-expanded .button {
+    min-height: 48px;
+    background-color: var(--overlay-surface);
+    border-color: var(--overlay-line);
+    color: var(--overlay-ink);
+}
+
+.viewer.is-expanded .button:hover {
+    background-color: var(--overlay-surface-hover);
+    border-color: var(--overlay-ink);
+}
+
+/* ========== 8. 线路图页：查看器下方 ========== */
+
+.map-body {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-7);
+    padding-block: var(--space-7) var(--space-8);
+}
+
+.panel {
+    min-width: 0;
+    align-self: start;
+}
+
+.panel-wide {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+}
+
+.info-list {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 0;
+    padding-inline-start: 1.25em;
+}
+
+.info-list ul {
+    gap: var(--space-1);
+    margin-top: var(--space-2);
+}
+
+.info-list .text {
+    color: var(--ink-secondary);
+}
+
+/* 版本时间线：画成一条线路，每个版本是一站 */
+.timeline-scroller {
+    margin-top: var(--space-4);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border-block: 1px solid var(--line);
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+}
+
+.timeline {
+    --dot: 12px;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    width: max-content;
+    min-width: 100%;
+    margin: 0;
+    padding: var(--space-6) var(--space-3) var(--space-3);
+    list-style: none;
+}
+
+.station {
+    position: relative;
+    display: flex;
+    flex: 1 0 6.25rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    max-width: 10rem;
+    padding: 0 var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    color: var(--ink-secondary);
+    text-align: center;
+    text-decoration: none;
+    transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+/* 线路：每一站画自己脚下的一段，首尾两站只画到圆心。
+   宽度要显式写：站点是居中对齐的弹性容器，它的绝对定位子元素会被挤成 0 宽 */
+.station::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--dot) / 2 - 2px);
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background-color: var(--accent);
+}
+
+.station:first-child::before {
+    width: 50%;
+}
+
+.station:last-child::before {
+    left: 50%;
+    width: 50%;
+}
+
+.station-dot {
+    position: relative;
+    z-index: 1;
+    width: var(--dot);
+    height: var(--dot);
+    margin-bottom: var(--space-2);
+    background-color: var(--surface);
+    border: 3px solid var(--accent);
+    border-radius: 50%;
+    transition: transform var(--motion-fast) var(--ease-out);
+}
+
+.station:hover,
+.station:focus-visible,
+.station[aria-current="true"] {
+    background-color: var(--accent-soft);
+}
+
+.station:hover .station-dot,
+.station:focus-visible .station-dot {
+    transform: scale(1.25);
+}
+
+.station[aria-current="true"] .station-dot {
+    background-color: var(--accent);
+    transform: scale(1.5);
+}
+
+.station-date {
+    color: var(--ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.station-version {
+    font-size: var(--text-xs);
+    white-space: nowrap;
+}
+
+.station-tag {
+    color: var(--accent);
+    font-size: var(--text-xs);
+    font-weight: 700;
+}
+
+/* ========== 9. 页脚 ========== */
+
+.site-footer {
+    margin-top: var(--space-8);
+    border-top: 1px solid var(--line);
+    background-color: var(--surface);
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--space-6);
+    padding-block: var(--space-7);
+}
+
+.footer-title {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+.link-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin: var(--space-3) 0 0;
+}
+
+.link-list {
+    display: grid;
+    gap: var(--space-1);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 36px;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--motion-fast) var(--ease-out);
+}
+
+.link:hover {
+    text-decoration-color: currentColor;
+}
+
+.author {
+    min-width: 3em;
+    color: var(--ink-secondary);
+    font-weight: 400;
+    text-align: left;
+}
+
+.wechat {
+    position: relative;
+}
+
+.wechat-toggle {
+    padding: 0;
+    background: none;
+    border: 0;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* 二维码：悬停（支持悬停的设备）或点击“公众号”后显示 */
+.qrcode {
+    display: none;
+    position: absolute;
+    bottom: 0;
+    left: 100%;
+    width: 132px;
+    height: 132px;
+    margin-left: var(--space-4);
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+}
+
+@media (hover: hover) {
+    .wechat:hover .qrcode {
+        display: block;
+    }
+}
+
+.wechat.is-open .qrcode {
+    display: block;
+}
+
+.footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-bottom: var(--space-6);
+}
+
+.visitor-count,
+.colophon {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: var(--text-sm);
+}
+
+.visitor-count {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ========== 10. 平板及以下 ========== */
+
+@media (max-width: 60rem) {
+    .map-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .map-body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-7);
+    }
+
+    .panel-wide {
+        grid-column: 1;
+        grid-row: auto;
+    }
+}
+
+/* ========== 11. 手机 ========== */
+
+@media (max-width: 600px) {
+    :root {
+        --text-base: 1rem;
+        --control-size: 44px;
+    }
+
+    .topbar-nav {
+        display: none;
+    }
+
+    /* 图标本身已经说明是返回；文字只留给读屏软件 */
+    .back-link-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .hero {
+        padding-block: var(--space-7) var(--space-6);
+    }
+
+    .map-card-body {
+        padding: var(--space-4);
+    }
+
+    .map-card-name {
+        font-size: var(--text-lg);
+    }
+
+    .feed-item {
+        grid-template-columns: 5.25rem minmax(0, 1fr);
+        gap: var(--space-2) var(--space-3);
+    }
+
+    .feed-item .line-badge {
+        grid-column: 2;
+        justify-self: start;
+    }
+
+    .feed-text {
+        grid-column: 1 / -1;
+        white-space: normal;
+    }
+
+    .feed-more {
+        display: none;
+    }
+
+    .map-meta {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .map-actions .button {
+        flex: 1 1 auto;
+    }
+
+    /* 窄屏下“复位”只留图标（按钮仍有读屏用的名称） */
+    .control-button-wide span {
+        display: none;
+    }
+
+    .banner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .viewer {
+        margin-top: var(--space-4);
+    }
+
+    .station {
+        flex-basis: 5.5rem;
+    }
+
+    /* 二维码放在“公众号”下方，不往右弹出（会超出屏幕） */
+    .qrcode {
+        position: static;
+        margin: var(--space-3) 0 0;
+    }
+}
+
+/* ========== 12. 触屏 ========== */
+
+/* 触屏设备内嵌时：只留“全屏查看”，放在图下方，不遮住图也不拦截滚动手势 */
+@media (pointer: coarse) {
+    .viewer:not(.is-expanded) {
+        padding-bottom: 0;
+    }
+
+    .viewer:not(.is-expanded) .viewer-controls {
+        position: static;
+        margin-top: var(--space-3);
+    }
+
+    .viewer:not(.is-expanded) .viewer-cluster {
+        display: none;
+    }
+
+    .viewer:not(.is-expanded) #viewer-expand {
+        flex: 1 1 100%;
+    }
+
+    .viewer.is-ready:not(.is-expanded) .viewer-tap-hint {
+        display: block;
+    }
+
+    .hint-fine {
+        display: none;
+    }
+
+    .hint-coarse {
+        display: inline;
+    }
+
+    .button,
+    .control-button,
+    .link,
+    .topbar-nav a,
+    .back-link,
+    .map-tabs a {
+        min-height: var(--control-size);
+    }
+
+    .control-button {
+        min-width: var(--control-size);
+        height: var(--control-size);
+    }
+}
+
+/* ========== 13. 减少动态效果 ========== */
 
 @media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
 
     *,
     *::before,
@@ -601,63 +1502,5 @@ kbd {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-    }
-}
-
-/* ---------- 触屏：加大可点区域 ---------- */
-
-@media (pointer: coarse) {
-
-    .link,
-    .wechat-toggle,
-    .map-original {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-    }
-}
-
-/* ---------- 小屏适配 ---------- */
-
-@media (max-width: 600px) {
-    :root {
-        --text-size: 16px;
-        --text-lg-size: 18px;
-        --little-title-size: 22px;
-    }
-
-    .map-entrance {
-        padding: var(--space-4);
-        border-radius: var(--radius-md);
-    }
-
-    .map-entrance-hint {
-        display: none;
-    }
-
-    /* 窄屏上按钮只留图标，名称由 aria-label 提供 */
-    .map-btn-label {
-        display: none;
-    }
-
-    .map-btn {
-        padding: 0 var(--space-2);
-    }
-
-    .zoom-level {
-        min-width: 3.8em;
-    }
-
-    .map-toolbar {
-        margin-top: var(--space-4);
-    }
-
-    .info-section {
-        margin-top: var(--space-6);
-    }
-
-    .back-link {
-        padding: 0 var(--space-3);
     }
 }

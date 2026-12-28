@@ -4,5 +4,26 @@
         "year": 2026,
         "month": 2,
         "day": 9
+    },
+    "version": "2.1.1",
+    "webp": {
+        "bytes": 9327796,
+        "width": 16320,
+        "height": 16354
+    },
+    "jpg": {
+        "bytes": 25127495
+    },
+    "display": {
+        "bytes": 1128060,
+        "width": 4893,
+        "height": 4904,
+        "file": "BeijingNightBusMap@4893x.webp"
+    },
+    "preview": {
+        "bytes": 295976,
+        "width": 1997,
+        "height": 2002,
+        "file": "BeijingNightBusMap@1997x.webp"
     }
 }

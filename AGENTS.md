@@ -6,75 +6,111 @@
 
 夜莺自制的北京公共交通线路图展示站点。纯静态站点(HTML/CSS/原生 ES6 模块,无前端框架、无构建步骤),通过 GitHub Pages 与 Gitee Pages 托管。目前包含三张线路图:北京市轨道交通线路图、夜班车线路图、快速公交线路图。
 
+站点除了展示最新一版,还能浏览每一张图的历史版本,并支持缩放、全屏查看和分享当前视角。
+
 ## 目录结构
 
-- `index.html` — 主页,三张地图入口卡片
-- `pages/map_page.html` — 通用地图查看页(所有地图共用,通过 `?name=` 选择)
-- `pages/style.css` — 全站样式(使用 CSS 自定义属性 + `clamp()` 响应式)
+- `index.html` — 主页:三张图的入口卡片(带最新版本、更新日期、更新摘要)和合并后的“最近更新”
+- `pages/map_page.html` — 线路图页(查看器 + 版本时间线 + 声明),所有地图共用,通过 `?name=` 选择
+- `pages/style.css` — 全站样式。设计变量在 `:root`,视觉方向是极简 / 瑞士风(不用阴影、渐变,几乎不用圆角)
 - `pages/scripts/`
-  - `config.js` — 地图目录、显示名、最新成图像素尺寸(`mapSizes`)的映射,以及 `rootUrl`
-  - `map_page.js` — 地图页入口控制器;缩放按钮与键盘操作
-  - `get_latest_map.js` — 拉取 `latest.json`、预留占位、加载图片、初始化 Panzoom,以及出错提示 `showMapError`
+  - `config.js` — `rootUrl`、地图目录 `mapDirs`、显示名 `mapNames`、短名 `mapLabels`
+  - `map_page.js` — 线路图页主控:解析网址、取版本列表、渲染版本信息 / 时间线、复制链接、把视角写回网址
+  - `viewer.js` — 查看器:拖拽、缩放、全屏、键盘,以及视角的读取与套用
+  - `map_image.js` — 加载某一版本的图片:预留位置、判断图片能不能画出来(`canPaint`)、画不出来时逐档兜底、出错提示 `showMapError`
+  - `set_info.js` — 写入版本号、日期、更新说明
+  - `format.js` — 共用工具:`el()` 建节点、日期 / 字节格式化、`normalizeVersion`、`debounce`
+  - `home.js` — 主页脚本:卡片信息、“最近更新”
+  - `site.js` — 两个页面共用:公众号二维码的开合、访问量的显示
   - `get_json.js` — 通用 JSON 获取(基于 `fetch`)
-  - `set_info.js` — 渲染版本号/日期/更新内容
   - `get_params.js` — URL 参数解析
-  - `contact.js` — 公众号二维码的点击开合(主页与地图页共用)
-  - `home.js` — 主页脚本:访问量的显示、入口卡片悬停底图的预加载
   - `vendor/panzoom.min.js` — 本地化的 Panzoom 库(timmywil/panzoom,图片缩放;全局名是 `Panzoom`)
-- `build/get_map_info.py` — 构建脚本:扫描版本目录、JPG→WebP 转换、生成 `info.json` 与 `latest.json`
-- `maps/<MapName>/<YYYYMMDD>/` — 各版本地图数据(`.jpg` 原图、`.webp` 展示图、`info.json` 版本信息)
+- `build/get_map_info.py` — 构建脚本:扫描版本目录、JPG→WebP 转换、生成屏幕展示图与缩略图、生成 `info.json` 与 `latest.json`
+- `maps/<MapName>/<YYYYMMDD>/` — 各版本地图数据:`.jpg` 原图、`.webp` 原始分辨率图、屏幕展示图 `<名称>@<宽度>x.webp`、缩略图 `<名称>@2048x.webp`(后三种由构建脚本生成),以及手写的 `info.json`
+- `pages/resources/images/map_card_*.webp` — 主页卡片预览图(960×540,由 1920×1080 的入口底图缩小而来)
 
 ## 数据流
 
-1. 主页链接到 `map_page.html?name=rail_beijing`(或 `night_beijing` / `brt_beijing`)
-2. `map_page.js` 读取 `name` 参数,从 `config.js` 查到地图目录与显示名
-3. `get_latest_map.js` 拉取 `maps/<MapName>/latest.json`(仅含最新版本一项),得到最新版本目录;按 `config.js` 里登记的成图尺寸先预留出同样大小的占位,再加载对应 `.webp`,图片 `onload` 后初始化 Panzoom
-4. 再拉取该版本的 `info.json` 渲染版本号、日期、更新内容(拿不到时只影响这一块,地图照常可用)
+1. 主页链接到 `map_page.html?name=rail_beijing`(或 `night_beijing` / `brt_beijing`),可带 `&ver=<YYYYMMDD>` 指定历史版本。
+2. `map_page.js` 一次取回 `maps/<MapName>/info.json`(全部版本)。整份拿不到时退而取 `latest.json`,保证线路图本身还能看。
+3. 地址里指定了版本就显示那一版(找不到时退回最新版并说明),否则显示最新一版。
+4. `map_image.js` 按该版本的宽高比预留位置、加载屏幕展示图(数据里还没有展示图的旧版本退回原始分辨率的 `.webp`),确认图片真的能画出来之后 `viewer.js` 才初始化。电脑上放大到展示图不够清楚时,`viewer.js` 再把原始分辨率的图补进来。
+5. 版本号、日期、更新说明、下载原图链接、版本时间线都来自同一份 JSON,不再逐个请求每个版本的 `info.json`。
+
+## 网址
+
+- `map_page.html?name=<key>`:某张图的最新版本
+- `map_page.html?name=<key>&ver=<YYYYMMDD>`:某个历史版本
+- `#view=x,y,width`:视口中心对准图上的哪一点(0–1)以及图在屏幕上的宽度(像素),用来分享当前视角。查看器只在缩放后写回(用 `replaceState`,不新增历史记录),回到“适应宽度”时移除。
 
 ## 构建与数据约定(重要)
 
-- 添加新版本:在 `maps/<MapName>/` 下新建 `<YYYYMMDD>/` 目录,放入 `.jpg`,手写该目录的 `info.json`(`version` / `time{year,month,day}` / `latest` / `comment[]`),然后**必须**在仓库根目录运行 `python build/get_map_info.py`。脚本会:把 `.jpg` 转 `.webp`、重新生成顶层 `info.json`(全部版本数组)与 `latest.json`(最新版本单项)。
-- 版本目录名必须是 `YYYYMMDD`(脚本解析前 8 位字符为日期)。
+- 添加新版本:在 `maps/<MapName>/` 下新建 `<YYYYMMDD>/` 目录,放入 `.jpg`,手写该目录的 `info.json`(`version` / `time{year,month,day}` / `latest` / `comment[]`),然后**必须**在仓库根目录运行 `python build/get_map_info.py`。脚本会:把 `.jpg` 转 `.webp`、从 `.jpg` 生成屏幕展示图和缩略图、重新生成顶层 `info.json`(全部版本数组)与 `latest.json`(最新版本单项)。
+- 版本目录名必须是 `YYYYMMDD`。日期一律取自目录名(手写文件里的 `time` 写错时页面不会跟着错)。
 - 顶层 `info.json` 与 `latest.json` 由脚本生成,**不要手改**;每版本的 `info.json` 由人工维护。
-- 所有 `info.json` 日期字段统一用 `time` 键(非 `date`),值为 `{year, month, day}`。
-- 版本 `info.json` 的 `time` 必须与目录名日期一致。
-- 推送到 GitHub 后 `.github/workflows/update_map_info.yml` 会运行同一脚本，并把缺失的 `.webp` 与顶层 JSON 自动提交回来；本地已按上述步骤构建过时 CI 不会有改动。Pillow 版本以 `requirements.txt` 为准，本地与 CI 用同一版本才能保证 webp 输出一致。
+- 顶层 JSON 的每一项包含:`dir`、`time`、`version`、`comment`(只在有内容时出现)、`webp{width, height, bytes}`(原始分辨率图)、`jpg{bytes}`、`display{file, width, height, bytes}`(屏幕展示图)、`preview{file, width, height, bytes}`(缩略图)。页面默认显示 `display`,画不出来时退到 `preview`;靠宽高预留位置、靠字节数提示下载大小、靠 `comment` 渲染更新内容。
+- 这些字段**只增不改名**:浏览器和 CDN 里可能还缓存着旧的 JSON,页面(`normalizeVersion`)对缺字段的情况做了兼容。
+- 版本以目录日期为键,**不要用版本号当键**:不同日期的版本号可能相同(例如 20260516 和 20260630 都是 8.10.0)。
+- 脚本按 UTF-8 写生成的 JSON(更新说明里有中文;Windows 上不指定编码会写成 GBK)。
+- 改了脚本的输出格式之后,本地跑一遍构建,并把生成的 JSON、新生成的图片和脚本改动放进**同一个提交**。否则 CI 机器人会再补推一次,两次 Pages 部署相撞会让线上停在旧版(2026 年 7 月出过一次)。
+- 推送到 GitHub 后 `.github/workflows/update_map_info.yml` 会运行同一脚本,并把缺失的 `.webp`、缺失的 `@…x.webp` 与顶层 JSON 自动提交回来;本地已按上述步骤构建过时 CI 不会有改动。Pillow 版本以 `requirements.txt` 为准,本地与 CI 用同一版本才能保证 webp 输出一致。
+
+## 图片分档(重要)
+
+- 原始分辨率的图有上亿像素(轨道交通图 16300×14400,夜班车图 16320×16354),解码后要占近 1 GB 内存。手机浏览器解不出来时**不报错**:页面上只剩一块空白,放大时还可能整页白屏(2026-12 有读者反馈)。
+- 所以页面平时只显示缩小过的**屏幕展示图**:宽度不超过 6000 且总像素不超过 2400 万(解码后约 96 MB)。实测在手机 8 倍缩放下,它与原图的清晰度几乎没有差别;再小(比如 4096 宽)宋体站名的细横画就会发虚。
+- **缩略图**(宽度不超过 2048、不超过 400 万像素,解码后约 16 MB)给低内存设备兜底:展示图画不出来时自动换成它,并显示说明。
+- **原始大图**(`.webp`)只给没有触摸屏的电脑在放大后补加载(见“地图缩放”)。触屏设备永远不加载它。
+- 页面靠 `map_image.js` 的 `canPaint` 判断“能不能画出来”:`load` 事件只表示数据到齐,解码失败是静默的。
+- 两档都同时限制宽度和总像素:接近正方形的图(夜班车图)只限宽度的话,像素数会多出一大截。尺寸或质量的上限在脚本顶部;改了之后文件名里的宽度会跟着变,把旧的 `@…x.webp` 删掉再构建,不要让新旧两套文件并存。
 
 ## 前端约定
 
 - 原生 ES 模块,无框架、无打包。Panzoom 已本地化到 `pages/scripts/vendor/`,用 `<script defer>` 加载,勿改回 CDN。
-- 不要为单张地图新建独立 HTML 页;统一走 `map_page.html?name=` + `config.js` 注册(legacy 独立页已删除)。
+- 不要为单张地图新建独立 HTML 页;统一走 `map_page.html?name=` + `config.js` 注册。
 - 数据获取用 `fetch`(见 `get_json.js`),不要回退到 XMLHttpRequest。
-- 任何来自 JSON 等外部数据的内容,必须用 `textContent` / DOM API 写入节点,**禁止**用 `innerHTML` 拼接(防 XSS),见 `set_info.js`。
-- 加载指示器(loading 动画/文案)只能在资源真正 `onload` 后隐藏,不要在设置 `src` 时就隐藏。
-- 地图容器高度由图片自然宽高比撑开,不要写死 `height` 或用 JS 计算高度。
-- 样式优先复用 `:root` 中的 CSS 自定义属性;响应式字号用 `clamp()`,小屏适配在 `@media (max-width:600px)` 内调整。新增颜色、间距、字号先在 `:root` 加变量,不要在规则里散落新的色值。
+- 任何来自 JSON 等外部数据的内容,必须用 `textContent` / DOM API 写入节点,**禁止**用 `innerHTML` 拼接(防 XSS)。建节点用 `format.js` 的 `el()`。
+- 加载指示器(loading 动画/文案)只能在图片**真的能画出来**之后隐藏(`canPaint`),不要在设置 `src` 时或 `load` 事件一响就隐藏。
+- 查看器的占位按**所选版本**的宽高比预留(不同版本的画板尺寸不同),不要写死 `height` 或用 JS 计算高度。
+- 样式优先复用 `:root` 中的 CSS 自定义属性;响应式字号用 `clamp()`,小屏适配在 `@media (max-width:600px)` 内调整。新增颜色、间距、字号先在 `:root` 加变量。
+- 每张图有一个强调色:`:root[data-map="<key>"]` 决定当前页面的 `--accent`,`.line-badge[data-map="<key>"]` 决定徽标颜色。线路图页在首帧之前用一段内联脚本设好 `data-map`,避免闪成别的颜色。
 - `index.html` 与 `map_page.html` 中的"联系作者"区块内容相同,修改时需同步两处(已加注释提示)。
 
-## 地图缩放(Panzoom)
+## 地图缩放(viewer.js)
 
 - 这个库导出的全局名是 `Panzoom`(`window.Panzoom`)。写成小写的 `window.panzoom` 会得到 `undefined`,缩放整个失效且不报错(2026-06-30 换成这个库之后就是这样,一直到 2026-12 修正)。
-- 库自带拖拽与双指缩放,但**不绑定滚轮**;滚轮、缩放按钮、键盘(`+` / `-`、方向键、`0`)都在 `map_page.js` 里绑定。
-- Panzoom 只在下一帧里把变换写到页面,并且每次缩放、平移前会**实测图片此刻渲染出来的尺寸**来计算比例和平移范围。由此有两条硬性要求:
-  - 地图容器不能有内边距。它的 `contain: "outside"` 只扣边框、不扣内边距,容器留白会被当成"需要放大的部分"(20px 内边距就会让图片一加载变成 102%)。留白放在容器的外边距里。
-  - 新增任何缩放、平移的入口都要经过 `map_page.js` 里的 `act()`,不要直接调用 `pz.zoomIn()` 之类。`act()` 会先停掉上一次缩放的过渡,否则紧接着的操作会按"过渡走到一半的尺寸"计算,例如放大后马上点缩小没有反应。
-- 图片加载前按 `config.js` 的 `mapSizes` 预留占位,尺寸登记对了页面才不会在图片出现时跳动。某张图的画板尺寸变了要同步改 `mapSizes`;`build/get_map_info.py` 发现最新成图与登记不一致时会打印 `WARNING`。
-- 出错提示统一走 `get_latest_map.js` 的 `showMapError(message, links)`(地址无效、信息或图片加载失败都用它),由它负责收起操作提示和缩放控件,不要在别处直接改这些元素。
+- 库自带拖拽与双指缩放,但**不绑定滚轮**;`viewer.js` 决定什么时候绑定:
+  - 桌面(精确指针)内嵌:可拖拽;缩放走 Ctrl / 触控板双指、双击、按钮和键盘;普通滚轮留给页面滚动,不把人困在图里。
+  - 触屏设备内嵌:不绑定,页面照常滚动;点按图片进入全屏。
+  - 全屏:任何设备都可拖拽、缩放,普通滚轮也缩放。优先用全屏 API,不支持时(如 iPhone Safari)用固定定位的覆盖层兜底;两种情况都按模态处理(焦点留在查看器里、Esc 退出、退出后焦点还给触发它的按钮)。
+- Panzoom 只在下一帧里把变换写到页面上,而且每次缩放、平移前都会**实测图片此刻渲染出来的尺寸**。由此有三条硬性要求:
+  - 任何缩放、平移的入口都要经过 `act()`:它会先停掉上一次的过渡并把内部状态立刻写进样式(`settle`),否则会按“过渡走到一半”或“上一步还没写进去”的尺寸计算。
+  - 它的父元素(`.viewer-frame`)不能有内边距。`contain: "outside"` 只扣边框、不扣内边距,留白会被当成需要放大的部分。留白放在外边距里。
+  - 尺寸变化(进入 / 退出全屏、窗口缩放)之后,要按“视口中心对准图上的哪一点”重新套用视角(`setView`),不能沿用旧的位移值。
+- 视角 = 视口中心在图上的比例位置 + 图在屏幕上的宽度(像素)。用宽度而不是相对倍数,内嵌和全屏下图的基准宽度不同,倍数相同不代表看得一样大。
+- 套用分享链接里的视角时要用帧回调分两步做:首帧之前查看器还没有真实尺寸;库初始化后会异步把位移归零一次,所以套用之后的下一帧要核对一遍(`confirmInitialView`)。套用完成之前不把视角写回网址。
+- 触屏设备退出全屏后,内嵌的图不响应手势,所以回到“适应宽度”而不是停在放大的局部。
+- 图分两层,都在 `#viewer-surface` 里由 Panzoom 一起变换:底下是屏幕展示图,上面是原始分辨率的大图(`#map-img-full`,解码完成前带 `hidden`)。大图只给**没有触摸屏**的电脑(`pointer: fine` 且没有 `any-pointer: coarse`,`deviceMemory` 不低于 4,没开省流量)在“图在屏幕上的设备像素宽度超过展示图自身宽度”时加载一次,之后缩回去也不卸载。不要改成切换 `img.src` 来换清晰度:换的那一瞬间图片没有固有尺寸,高度会塌掉,Panzoom 量到的尺寸就错了。
+- 出错提示统一走 `map_image.js` 的 `showMapError(message, links)`,由它负责收起控件,不要在别处直接改这些元素。
 
-## 可访问性(2026-12 按无障碍规范整理,改版时保持)
+## 可访问性(改版时保持)
 
 - 所有操作都能用键盘完成,焦点可见(`:focus-visible` 是全局样式,不要用 `outline: none` 去掉)。
-- 文字颜色用 `:root` 里的变量,正文对比度不低于 4.5:1。
+- 文字颜色用 `:root` 里的变量,正文对比度不低于 4.5:1,按钮边框等界面元素不低于 3:1。
 - 装饰性图片 `alt=""`;地图图片的 `alt` 由脚本写成"图名 + 版本 + 日期"。
 - 不能有只能靠悬停完成的操作:公众号二维码有按钮可点、可按 Esc 收起;入口卡片本身就是链接。
-- 触屏(`pointer: coarse`)下可点区域至少 44px;动效遵守 `prefers-reduced-motion`。
+- 触屏(`pointer: coarse`)下可点区域至少 44px;内嵌的线路图不拦截滚动手势。
+- 提示条只用于“链接已复制”这类非关键的确认;错误一律常驻显示并给出去处。
+- 动效遵守 `prefers-reduced-motion`。
 
 ## 运行与验证
 
-- 本地预览:在仓库根目录运行 `python -m http.server 8765`,访问 `http://localhost:8765/index.html`;`pages/map_page.html?name=foo` 可以查看出错提示页。
+- 本地预览:在仓库根目录运行 `python -m http.server 8765`,访问 `http://localhost:8765/index.html`。
 - 构建依赖:Python 3 + Pillow(`requirements.txt`)。
+- 改动查看器或图片加载之后至少验证:带 `#view=` 的链接能还原视角;普通滚轮在图上能滚动页面、Ctrl+滚轮能缩放;全屏能进能退(含覆盖层兜底);触屏设备内嵌能滚动页面、点按能进全屏;`?name=foo`、不存在的 `&ver=`、没有更新说明的图(夜班车)都不留空壳。
+- 还要验证图片分档生效:打开页面时只请求了 `@…x.webp` 展示图、没有请求原始分辨率的 `.webp`;电脑上放大到越过阈值后大图补进来、视角不跳;触屏设备放大到上限也不请求大图;把 `canPaint` 弄失败时能退到缩略图并显示说明,连缩略图也失败时给出常驻报错。
 
 ## 提交规范
 
-- 提交信息使用中文,参考现有提交(如 `feat(地图数据): 添加...`、`auto update map info`)。
-- 添加地图数据后,顶层 `info.json`、`latest.json`、新生成的 `.webp` 一并提交。
+- 提交信息使用中文,参考现有提交(如 `feat(地图数据): 添加...`、`feat(网页): ...`、`auto update map info`)。
+- 添加地图数据后,顶层 `info.json`、`latest.json`、新生成的 `.webp`(含 `@…x.webp` 展示图和缩略图)一并提交。
