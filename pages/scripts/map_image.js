@@ -110,7 +110,6 @@ const loadMapImage = ({ mapDir, entry }, onLoad) => {
     // 成图尺寸已知时，按它的宽高比预留同样大小的空间，图片出现时下方内容不会被顶开
     const ratio = sources[0].width && sources[0].height ? sources[0].width / sources[0].height : 0;
     frame.style.setProperty("--map-ratio", ratio ? `${sources[0].width} / ${sources[0].height}` : "auto");
-    frame.style.setProperty("--map-ratio-num", ratio ? String(Math.round(ratio * 100000) / 100000) : "1.13");
     frame.classList.add("is-loading");
     frame.classList.remove("has-error");
     frame.setAttribute("aria-busy", "true");

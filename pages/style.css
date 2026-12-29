@@ -57,7 +57,9 @@
     --text-hero: clamp(2.75rem, 1.5rem + 6vw, 6rem);
 
     --gutter: clamp(16px, 3.5vw, 40px);
-    --page-width: 78rem;
+    /* 页面最大宽度：大屏上让线路图铺满可用宽度，不在两侧留大片空白；只在超宽屏上封顶。
+       正文段落另用 --text-width / em 限制行宽，不跟着容器一起拉长 */
+    --page-width: 160rem;
     --text-width: 42rem;
 
     --space-1: 4px;
@@ -1027,13 +1029,16 @@ kbd {
     display: block;
 }
 
-/* 整张图按比例适配屏幕：宽度取“可用宽度”和“可用高度 × 宽高比”里较小的那个。
-   --map-ratio-num 是宽高比的数值形式（map_image.js 写入），--map-ratio 是它的 CSS 比值形式 */
+/* 全屏时图按宽度铺满：宽屏上（图比屏幕“瘦”）不再把整张图缩进去、两侧留一大片深色底，而是宽度占满、
+   上下超出视口，用拖拽 / 方向键移动；100% 就是“铺满宽度”（见 viewer.js 的 setView）。
+   框子的宽度始终是整行，高度取“图按宽度铺满后的高度”和“可用高度”里较小的那个：
+   竖屏上（图比屏幕“胖”）框子正好等于图的大小、在行内居中，和内嵌时一样整张可见。
+   --map-ratio 是图的宽高比（map_image.js 写入） */
 .viewer.is-expanded .viewer-frame {
     align-self: center;
-    justify-self: center;
-    width: min(100%, calc((100vh - 190px) * var(--map-ratio-num)));
-    width: min(100%, calc((100dvh - 190px) * var(--map-ratio-num)));
+    justify-self: stretch;
+    width: 100%;
+    max-height: 100%;
     aspect-ratio: var(--map-ratio);
     border-color: var(--overlay-line);
 }

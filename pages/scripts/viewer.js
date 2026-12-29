@@ -3,7 +3,8 @@
 // 内嵌在页面里：
 // - 桌面（精确指针）可以拖拽；缩放走 Ctrl / 触控板双指、双击、按钮和键盘；普通滚轮留给页面滚动，不把人困在图里。
 // - 触屏设备不拦截手势，页面照常滚动；点按图片进入全屏。
-// 全屏：图按比例适配整个屏幕，拖拽、双指、滚轮都能缩放。优先用全屏 API，不支持时（如 iPhone Safari）
+// 全屏：图按宽度铺满屏幕——宽屏上整张图缩进去会在两侧留一大片空白，所以宽度占满、上下超出视口，拖拽或方向键移动；
+// 竖屏上图本来就比屏幕“胖”，铺满宽度就是整张可见。拖拽、双指、滚轮都能缩放。优先用全屏 API，不支持时（如 iPhone Safari）
 // 用固定定位的覆盖层兜底；两种情况都按模态处理——焦点留在查看器里，Esc 退出，退出后焦点还给触发它的按钮。
 //
 // 图分两层（都在 viewer-surface 里，由 Panzoom 一起变换）：平时显示缩小过的“屏幕展示图”；电脑上放大到它不够清楚时，
@@ -20,6 +21,7 @@ import { canPaint } from "./map_image.js";
 
 const MAX_SCALE = 8;
 const DOUBLE_TAP_FACTOR = 1.6;
+const ZOOM_STEP = Math.exp(0.3);    // 每按一次放大 / 缩小按钮（或键盘 + / −）的倍数，和 Panzoom 自带的 zoomIn 一致（约 1.35）
 const WHEEL_SENSITIVITY = 0.0025; // 滚轮每像素的缩放量：鼠标滚轮一格（约 120 像素）≈ 放大 1.35 倍
 const KEY_PAN_DISTANCE = 80;      // 方向键每次移动 80 屏幕像素
 const FOCUSABLE = "a[href], button:not([disabled]), [tabindex]:not([tabindex='-1'])";
@@ -58,20 +60,24 @@ const createViewer = ({ viewer, frame, surface, coarsePointer, anyCoarse, reduce
         operation(...args);
     };
 
-    // 视角 = 视口中心对准图上的哪一点（0–1，相对未缩放的图）以及图在屏幕上的宽度（像素）。
+    // 视角 = 视口（viewer-frame）中心对准图上的哪一点（0–1，相对未缩放的图）以及图在屏幕上的宽度（像素）。
     // 用宽度而不是“相对倍数”来记缩放：内嵌和全屏下图的基准宽度不同，倍数相同不代表看得一样大；
     // 宽度与屏幕无关，写进分享链接后，在别的设备上也是同样的放大程度。
+    //
+    // Panzoom 的变换是 scale(s) translate(x, y)：位移先按图的局部坐标算、再随缩放一起放大，所以“视口中心对着图上的哪一点”
+    // 是 0.5 − 位移 / 图的宽度。全屏时图（#viewer-surface）比视口高，两者的中心错开 (视口 − 图) / 2，要一并扣掉。
     const getView = () => {
         if (!pz) {
             return { ...currentView };
         }
         const pan = pz.getPan();
-        const base = frame.clientWidth || 1;
         const scale = pz.getScale();
+        const width = surface.offsetWidth || 1;
+        const height = surface.offsetHeight || 1;
         return {
-            x: 0.5 - pan.x / base,
-            y: 0.5 - pan.y / (frame.clientHeight || 1),
-            width: scale * base,
+            x: (frame.clientWidth - width) / (2 * scale * width) + 0.5 - pan.x / width,
+            y: (frame.clientHeight - height) / (2 * scale * height) + 0.5 - pan.y / height,
+            width: scale * width,
             zoomed: scale > 1.005
         };
     };
@@ -81,19 +87,22 @@ const createViewer = ({ viewer, frame, surface, coarsePointer, anyCoarse, reduce
         if (!pz || frame.clientWidth <= 1 || frame.clientHeight <= 1) {
             return;
         }
-        const base = frame.clientWidth;
-        const height = frame.clientHeight;
-        const scale = Math.min(Math.max(view.width / base, 1), MAX_SCALE);
-        if (scale <= 1.001) {
-            act(() => pz.reset({ animate: false }))();
-            return;
-        }
+        const width = surface.offsetWidth || 1;
+        const height = surface.offsetHeight || 1;
+        const scale = Math.min(Math.max(view.width / width, 1), MAX_SCALE);
         act(() => {
-            pz.zoom(scale, { animate: false });
-            // 缩放之后要先把它写进样式再平移，否则平移那一步量到的是缩放前的尺寸（见 settle）
-            settle();
-            // 位移会被 Panzoom 的 contain 收敛，不会把图拖出可视范围
-            pz.pan(base / 2 - view.x * base, height / 2 - view.y * height, { animate: false });
+            if (scale <= 1.001) {
+                // 铺满宽度（最小倍数）。全屏时图比视口高，铺满之后仍要平移到视角指定的那一带
+                pz.reset({ animate: false });
+            } else {
+                pz.zoom(scale, { animate: false });
+                // 缩放之后要先把它写进样式再平移，否则平移那一步量到的是缩放前的尺寸（见 settle）
+                settle();
+            }
+            // 让视口中心对准图上的 (view.x, view.y)（getView 的逆运算）；位移会被 Panzoom 的 contain 收敛，不会把图拖出可视范围
+            pz.pan((frame.clientWidth - width) / (2 * scale) + width * (0.5 - view.x),
+                   (frame.clientHeight - height) / (2 * scale) + height * (0.5 - view.y),
+                   { animate: false });
         })();
     };
 
@@ -148,6 +157,15 @@ const createViewer = ({ viewer, frame, surface, coarsePointer, anyCoarse, reduce
 
     // 分享链接里的视角套用完成之后，才允许把视角写回网址；否则会先把“还没放大”的状态写回去，把链接毁掉
     let ready = false;
+    // 分享链接里要求套用的视角。套用之后页面的可用宽度还可能变（滚动条出现或消失等），在用户动手之前一直以它为准重新套用；
+    // 用户一开始操作就作废，之后尺寸变化只保持“当前看到的地方”
+    let pendingView = null;
+    // 用户动手（指针、滚轮、键盘、按钮）：分享链接里的视角不再有优先权
+    const takeOver = () => {
+        pendingView = null;
+    };
+    frame.addEventListener("pointerdown", takeOver);
+    frame.addEventListener("wheel", takeOver, { capture: true, passive: true });
 
     const handleChange = () => {
         // 图片来自缓存时，加载完成的回调可能早于页面第一次排版，这时查看器的宽高还是 0：
@@ -157,7 +175,7 @@ const createViewer = ({ viewer, frame, surface, coarsePointer, anyCoarse, reduce
         }
         currentView = getView();
         syncControls();
-        announce(currentView.scale);
+        announce(pz.getScale());
         if (ready) {
             onViewChange(currentView);
         }
@@ -198,6 +216,7 @@ const createViewer = ({ viewer, frame, surface, coarsePointer, anyCoarse, reduce
         setInteractive(!coarsePointer.matches);
         ready = !initialView;
         if (initialView) {
+            pendingView = initialView;
             // 两件事都可能打乱套用，所以用帧回调分两步做，不依赖定时器（后台标签页里定时器可能很久才触发，
             // 帧回调则在标签页可见后的第一帧就会执行）：
             // 1. 页面在第一次排版之前查看器还没有真实尺寸，要等；
@@ -207,19 +226,20 @@ const createViewer = ({ viewer, frame, surface, coarsePointer, anyCoarse, reduce
                     requestAnimationFrame(applyInitialView);
                     return;
                 }
-                setView(initialView);
+                setView(pendingView);
                 requestAnimationFrame(() => confirmInitialView(getView(), 0));
             });
         }
     };
 
-    // 核对刚套用的视角有没有被 Panzoom 的初始化收尾改掉；改掉了就再套用一次。和“实际套用后的状态”比较
-    // （而不是和请求值比较），因为位移本来就会被 contain 收敛，否则会陷入死循环。
+    // 核对刚套用的视角有没有被 Panzoom 的初始化收尾、或者套用之后页面尺寸的变化改掉；改掉了就再套用一次。
+    // 判断时和“实际套用后的状态”比较（而不是和请求值比较），因为位移本来就会被 contain 收敛，否则会陷入死循环；
+    // 重新套用时按请求值重算，宽度才是按此刻的框子算的。
     const confirmInitialView = (applied, attempts) => {
         const now = getView();
         const changed = Math.abs(now.x - applied.x) > 0.002 || Math.abs(now.y - applied.y) > 0.002 || Math.abs(now.width - applied.width) > 2;
         if (changed && attempts < 5) {
-            setView(applied);
+            setView(pendingView);
             requestAnimationFrame(() => confirmInitialView(getView(), attempts + 1));
             return;
         }
@@ -276,6 +296,19 @@ const createViewer = ({ viewer, frame, surface, coarsePointer, anyCoarse, reduce
         zoomAtPoint(event);
     });
 
+    // 按钮 / 键盘缩放：绕视口中心缩放，视口中心对着的那一点不动。算法和 Panzoom 的 zoomToPoint 相同（焦点按它内部的口径给），
+    // 这样可以保留过渡动画。不用它自带的 zoomIn：那会绕图布局盒的中心缩放，内嵌时两者重合；全屏时图比视口高，
+    // 布局盒中心落在可见范围之外，每放大一级视野就往下滑一截
+    const zoomBy = (factor) => act(() => {
+        const scale = pz.getScale() * factor;
+        // 焦点按 Panzoom 内部的口径给（见它的 zoomToPoint）：视口中心相对“图布局盒中心”的位置，乘以目标倍数
+        const focal = {
+            x: (frame.clientWidth - surface.offsetWidth) / 2 * scale,
+            y: (frame.clientHeight - surface.offsetHeight) / 2 * scale
+        };
+        pz.zoom(scale, { animate: animate(), focal });
+    })();
+
     const panBy = act((dx, dy) => {
         // 平移量按图片自身的坐标计算，换算成屏幕上的 KEY_PAN_DISTANCE 像素
         const step = KEY_PAN_DISTANCE / pz.getScale();
@@ -283,10 +316,10 @@ const createViewer = ({ viewer, frame, surface, coarsePointer, anyCoarse, reduce
     });
     // 键盘：方向键按“移动视野”的方向平移（上 = 看到更上方），+ / - 缩放，0 复位，F 全屏
     const keyActions = {
-        "+": act(() => pz.zoomIn(undefined, { animate: animate() })),
-        "=": act(() => pz.zoomIn(undefined, { animate: animate() })),
-        "-": act(() => pz.zoomOut(undefined, { animate: animate() })),
-        "_": act(() => pz.zoomOut(undefined, { animate: animate() })),
+        "+": () => zoomBy(ZOOM_STEP),
+        "=": () => zoomBy(ZOOM_STEP),
+        "-": () => zoomBy(1 / ZOOM_STEP),
+        "_": () => zoomBy(1 / ZOOM_STEP),
         "0": act(() => pz.reset({ animate: animate() })),
         "f": () => toggleFullscreen(),
         "F": () => toggleFullscreen(),
@@ -301,9 +334,14 @@ const createViewer = ({ viewer, frame, surface, coarsePointer, anyCoarse, reduce
             return;
         }
         event.preventDefault();
+        takeOver();
         action();
     });
 
+    // 按钮和键盘都是用户的主动操作：从这一刻起以“当前看到的地方”为准
+    for (const button of [zoomInBtn, zoomOutBtn, zoomResetBtn]) {
+        button.addEventListener("click", takeOver);
+    }
     zoomInBtn.addEventListener("click", keyActions["+"]);
     zoomOutBtn.addEventListener("click", keyActions["-"]);
     zoomResetBtn.addEventListener("click", keyActions["0"]);
@@ -358,8 +396,10 @@ const createViewer = ({ viewer, frame, surface, coarsePointer, anyCoarse, reduce
         collapseBtn.focus();
     };
 
-    // 退出全屏后：桌面内嵌还能继续拖拽，保留视角；触屏设备内嵌不响应手势，停在放大的局部会动不了，所以回到“适应宽度”
-    const viewAfterExit = (view) => (interactive ? view : { x: 0.5, y: 0.5, width: 0 });
+    // 退出全屏后：桌面内嵌还能继续拖拽，放大过的话保留视角（同样的放大程度）；触屏设备内嵌不响应手势，停在放大的局部会动不了，
+    // 所以回到“适应宽度”。全屏时没有放大过的话也回到“适应宽度”：全屏的框子比内嵌略宽（两侧不留白），
+    // 照搬像素宽度会让内嵌的图停在 101% 这种不上不下的倍数
+    const viewAfterExit = (view) => (interactive && view.zoomed ? view : { x: 0.5, y: 0.5, width: 0 });
 
     const exitFullscreen = async () => {
         if (!expanded) {
@@ -380,7 +420,11 @@ const createViewer = ({ viewer, frame, surface, coarsePointer, anyCoarse, reduce
         restoreFocus();
     };
 
-    const toggleFullscreen = () => (expanded ? exitFullscreen() : enterFullscreen());
+    // 进 / 退全屏也是用户的主动操作
+    const toggleFullscreen = () => {
+        takeOver();
+        return expanded ? exitFullscreen() : enterFullscreen();
+    };
 
     // 覆盖层兜底时 Esc 由这里处理（全屏 API 时浏览器自己退出）；Tab 始终在查看器里循环
     viewer.addEventListener("keydown", (event) => {
@@ -426,8 +470,14 @@ const createViewer = ({ viewer, frame, surface, coarsePointer, anyCoarse, reduce
         }
     });
 
-    expandBtn.addEventListener("click", enterFullscreen);
-    collapseBtn.addEventListener("click", exitFullscreen);
+    expandBtn.addEventListener("click", () => {
+        takeOver();
+        enterFullscreen();
+    });
+    collapseBtn.addEventListener("click", () => {
+        takeOver();
+        exitFullscreen();
+    });
 
     // 内嵌时的触屏点按：进入全屏。这时 Panzoom 没有绑定，拖动手指是滚动页面，不会误触发
     frame.addEventListener("click", () => {
@@ -437,12 +487,19 @@ const createViewer = ({ viewer, frame, surface, coarsePointer, anyCoarse, reduce
     });
     coarsePointer.addEventListener("change", () => setInteractive(expanded || !coarsePointer.matches));
 
-    // 窗口尺寸变化后，视口中心对准的内容点不变（分享链接里的视角套用完之后才启用）
-    window.addEventListener("resize", debounce(() => {
+    // 框子尺寸变化后（窗口缩放、进 / 退全屏、滚动条出现或消失），视口中心对准的内容点不变（分享链接里的视角套用完之后才启用）。
+    // 监听框子而不是窗口：滚动条占不占位会改变可用宽度，但不会触发窗口的 resize
+    const refit = debounce(() => {
         if (ready) {
-            setView(currentView);
+            // 分享链接里的视角还没被用户接管时，仍按它重算（宽度按此刻的框子算）
+            setView(pendingView || currentView);
         }
-    }, 150));
+    }, 150);
+    if (typeof ResizeObserver === "function") {
+        new ResizeObserver(refit).observe(frame);
+    } else {
+        window.addEventListener("resize", refit);
+    }
 
     return {
         mount,

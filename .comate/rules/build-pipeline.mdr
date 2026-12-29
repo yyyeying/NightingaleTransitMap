@@ -1,5 +1,5 @@
 ---
-description: 添加/修改地图版本数据与构建脚本时的约定(运行 build、目录命名、手写 info.json、脚本生成的 info.json/latest.json 结构、展示图与缩略图)
+description: 添加/修改地图版本数据与构建脚本时的约定(运行 build、目录命名、手写 info.json、脚本生成的 info.json/latest.json 结构、展示图与缩略图、主页卡片截取图)
 globs: build/**/*.py, maps/**
 alwaysApply: false
 ---
@@ -30,6 +30,7 @@ alwaysApply: false
 - 解析每个 `maps/<MapName>/<YYYYMMDD>/` 目录名前 8 位为年/月/日
 - 若对应 `.webp` 不存在,用 Pillow 把 `.jpg` 转为 `.webp`(quality=100, method=6)
 - 若屏幕展示图 `<名称>@<宽度>x.webp` 不存在,把 `.jpg` 等比缩小生成(宽 ≤ 6000 且总像素 ≤ 2400 万,quality=90, method=6);若缩略图 `<名称>@2048x.webp` 不存在,同样生成(宽 ≤ 2048 且总像素 ≤ 400 万)。原图本来就在上限之内的档位不生成
+- 每张图的最新版本若卡片截取图 `<名称>@card.webp` 不存在,从 `.jpg` 里按脚本顶部 `CARD_CROPS` 指定的相对位置截一块(16 : 9),缩到 1600×900(quality=80, method=6);再把它复制到 `pages/resources/images/map_card_<键>.webp`(内容相同不覆盖)。主页入口卡片用的就是这张,出了新版本会自动换成新一版的。这三种图从同一次解码里生成
 - 读取每个版本手写的 `info.json`,取其中的 `version` 和 `comment`(文件缺失或格式不对时给出警告,构建继续)
 - 生成顶层 `maps/<MapName>/info.json`(全部版本数组)和 `latest.json`(仅最新版本一项),按 UTF-8 写入。每一项包含:
   `dir`、`time`(取自目录名)、`version`、`comment`(只在有内容时出现)、`webp{width, height, bytes}`(原始分辨率图)、`jpg{bytes}`、`display{file, width, height, bytes}`(屏幕展示图)、`preview{file, width, height, bytes}`(缩略图)
@@ -46,4 +47,5 @@ alwaysApply: false
 - 不要用版本号当版本的键:不同日期的版本号可能相同,一律用目录日期。
 - 缩小图片时不要只限宽度:要同时限制总像素(接近正方形的图会超出一大截)。
 - 改了展示图 / 缩略图的尺寸或质量上限后,删掉旧的 `@…x.webp` 再构建,不要让新旧两套文件并存。
+- 不要手工替换 `pages/resources/images/map_card_*.webp`:它由构建脚本从最新版本的成图里截出来。同一版本重新导出了成图(替换)时,把该版本的 `@card.webp` 删掉再构建;想换截取位置,改 `CARD_CROPS` 后删掉最新版本的 `@card.webp` 再构建。
 - 改了脚本的输出格式后,不要把脚本、生成的 JSON 和生成的图片分开提交:CI 机器人会补推一次,两次 Pages 部署相撞会让线上停在旧版。
